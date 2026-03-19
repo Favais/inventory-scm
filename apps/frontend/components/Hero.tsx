@@ -2,6 +2,7 @@ import React from 'react';
 import { Button } from './ui/button';
 import { Package } from 'lucide-react';
 import { CurvedFeaturePath } from './curved-feature-path/Curvedfeaturepath';
+import Stats from './Stats';
 
 const Hero = () => {
   return (

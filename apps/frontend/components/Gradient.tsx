@@ -7,7 +7,7 @@ const Gradient = ({ children }: Readonly<{ children: React.ReactNode }>) => {
       <div
         className='absolute inset-0 -z-10'
         style={{
-          background: 'linear-gradient(to top, #e7f0f4 10%, #fff 90%)',
+          background: 'linear-gradient(to top, #e7f0f5 10%, #fff 90%)',
         }}
       />
       {children}

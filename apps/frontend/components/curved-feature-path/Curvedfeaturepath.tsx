@@ -57,7 +57,7 @@ export function CurvedFeaturePath() {
   }, [handleWheel]);
 
   return (
-    <section className='h-full flex items-center justify-center  px-5 py-10 font-sans'>
+    <section className='h-full flex items-center justify-center  px-5 py-5 font-sans'>
       <div className='w-full max-w-5xl'>
         {/* Header */}
         <motion.div
@@ -66,12 +66,12 @@ export function CurvedFeaturePath() {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className='mb-12 text-center'
         >
-          {/* <p className='text-[11px] font-semibold tracking-[0.18em] uppercase text-primary mb-3'>
+          <p className='text-[11px] font-semibold tracking-[0.18em] uppercase text-primary mb-3'>
             Platform Features
-          </p> */}
-          <h2 className='font-serif text-[clamp(28px,5vw,44px)] font-normal text-slate-900 leading-tight'>
+          </p>
+          {/* <h2 className='font-serif text-[clamp(28px,5vw,44px)] font-normal text-slate-900 leading-tight'>
             Intelligence at every step
-          </h2>
+          </h2> */}
         </motion.div>
 
         {/* Curve card */}

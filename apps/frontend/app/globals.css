@@ -47,6 +47,14 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* 
+Dark Teal #15475A (primary) 
+White #FFFFFF 
+Grey Olive #808F85 
+Mauve Shadow #75485E 
+Honey Bronze #F4AC45 (accent) 
+*/
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
