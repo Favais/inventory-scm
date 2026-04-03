@@ -12,7 +12,6 @@ import { CardFooter } from '@/components/ui/card';
 export default function Home() {
   return (
     <div className=''>
-      <Navbar />
       <Gradient>
         <Hero />
         <SocialProof />
@@ -22,7 +21,6 @@ export default function Home() {
       <ExploreProducts />
       <TestimonialsSection />
       <CardFooter />
-      <Footer />
     </div>
   );
 }

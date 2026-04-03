@@ -24,12 +24,12 @@ const Navbar = () => {
           </Button>
         </Link>
       </div>
-      <div>
+      <Link href={'/login'}>
         <Button variant='outline' className='px-5'>
           Login
         </Button>
         <Button className='px-5'>Book a Demo</Button>
-      </div>
+      </Link>
     </nav>
   );
 };

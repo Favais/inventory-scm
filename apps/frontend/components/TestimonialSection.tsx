@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
 import { motion } from 'framer-motion';
-const MotionCard = motion(Card);
+const MotionCard = motion.create(Card);
 
 const TestimonialCard = ({ testimonial }) => {
   return (
