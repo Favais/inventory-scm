@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsString, MinLength } from 'class-validator';
 
 export class LoginDto {
   @IsEmail()
@@ -17,4 +17,13 @@ export class LoginDto {
     minLength: 8,
   })
   password: string;
+
+  @IsBoolean()
+  @ApiProperty({
+    example: true,
+    description: 'Whether to remember the user for future logins',
+    required: false,
+    default: false,
+  })
+  rememberMe?: boolean;
 }

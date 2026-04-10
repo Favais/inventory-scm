@@ -67,7 +67,7 @@ Honey Bronze #F4AC45 (accent)
   --secondary: #75485e;
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: #808f85;
   --accent: #f4ac45;
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.58 0.22 27);
