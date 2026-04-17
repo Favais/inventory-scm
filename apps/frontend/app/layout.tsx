@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import StoreProvider from '@/lib/redux/provider';
+import { Toaster } from '@/components/ui/sonner';
+import AuthInit from './AuthInit';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -18,7 +21,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang='en'>
-      <body className={`${inter.className} antialiased`}>{children}</body>
+      <body className={`${inter.className} antialiased`}>
+        <StoreProvider>
+          <AuthInit>
+            <main>{children}</main>
+          </AuthInit>
+          <Toaster position='top-right' />
+        </StoreProvider>
+      </body>
     </html>
   );
 }

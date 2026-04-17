@@ -1,22 +1,66 @@
-import { api } from '@/lib/api';
 import { TokenStorage } from '@/lib/utils/storage';
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { LoginRequest } from '@/types/auth.types';
+import {
+  LoginRequest,
+  LoginResponse,
+  LoadUserResponse,
+} from '@/types/auth.types';
+import { AxiosError } from 'axios';
+import api from '@/lib/api';
+import { toast } from 'sonner';
 
-export const loginThunk = createAsyncThunk 
-LoginRequest
-{rejeectValue: String}
-    (
-    'auth/login',
-    async (data: { email: string; password: string }, { rejectWithValue }) => {
-        try {
-            const response = await api.post('/auth/login', data);
+export const loginThunk = createAsyncThunk<
+  LoginResponse,
+  LoginRequest,
+  { rejectValue: string }
+>('auth/login', async (data, { rejectWithValue }) => {
+  try {
+    const response = await api.post('/auth/login', data);
 
-            // Store access token
-            TokenStorage.prototype.getAccessToken(response)
-            return response.data; 
+    // Store access token
+    TokenStorage.prototype.setTokens(
+      response.data.accessToken,
+      data.rememberMe,
+    );
+    return response.data;
+  } catch (error: any) {
+    toast.error('Login failed', {
+      description:
+        (error as AxiosError).response?.data?.message || 'Login failed',
+    });
+    return rejectWithValue(error.message || 'Login failed');
+  }
+});
 
-        } catch (err: any) {
-            return rejectWithValue(err.response?.data?.message || 'Login failed');
-        }
+export const logoutThunk = createAsyncThunk(
+  'auth/logout',
+  async (_, { rejectWithValue }) => {
+    try {
+      await api.post('/auth/logout');
+      TokenStorage.prototype.clearTokens();
+    } catch (error) {
+      console.error('Logout failed:', error);
+      rejectWithValue('Logout failed');
+    }
+  },
+);
+
+export const loadUserThunk = createAsyncThunk<LoadUserResponse>(
+  'auth/loadUser',
+  async (_, { rejectWithValue }) => {
+    try {
+      const accessToken = TokenStorage.prototype.getAccessToken();
+
+      if (!accessToken) {
+        return rejectWithValue('No token found');
+      }
+      const response = await api.get('/auth/me', { withCredentials: true });
+
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        (error as AxiosError).message || 'Failed to load user',
+      );
+    }
+  },
 );

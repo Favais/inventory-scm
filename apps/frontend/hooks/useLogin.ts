@@ -1,21 +1,34 @@
 // hooks/useLogin.ts
 import { useState } from 'react';
-import { api } from '@/lib/api';
+import { loginThunk } from '@/lib/redux/features/auth/authThunks';
+import { LoginRequest } from '@/types/auth.types';
+import { useAppDispatch } from '@/lib/redux/hooks';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
+import { AxiosError } from 'axios';
 
 export const useLogin = () => {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const dispatch = useAppDispatch();
 
-  const login = async (data: { email: string; password: string }) => {
+  const login = async (data: LoginRequest) => {
     try {
       setLoading(true);
       setError('');
 
-      await api.post('/auth/login', data);
+      const login = await dispatch(loginThunk(data)).unwrap(); // Dispatch the login thunk to handle authentication logic
 
-      // optionally update global auth state here
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed');
+      // Show success toast on successful login
+      toast.success('Login successful!', {
+        description: `Welcome back, ${login.user.firstName}!`,
+      });
+
+      router.push('/dashboard'); // Redirect to dashboard after successful login
+    } catch (error: any) {
+      console.log(error);
+      setError(error.response?.data?.message || 'Login failed');
     } finally {
       setLoading(false);
     }

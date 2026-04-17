@@ -224,6 +224,10 @@ export class SessionService {
   }
 
   async validateSession(refreshToken: string) {
+    if (!refreshToken) {
+      throw new Error('Refresh token is missing');
+    }
+
     const session = await this.prisma.session.findUnique({
       where: { refreshToken },
       include: { user: true },

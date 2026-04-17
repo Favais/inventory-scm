@@ -128,11 +128,12 @@ export class AuthController {
       secure: process.env.NODE_ENV === 'production',
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
-    return res.json({
+    return {
       accessToken: result.accessToken,
       rotated: result.rotated,
-    });
+    };
   }
+
   @Post('logout')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Logout user and revoke refresh tokens' })

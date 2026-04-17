@@ -1,0 +1,168 @@
+'use client';
+import { ChevronDown } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  useSidebar,
+} from '../ui/sidebar';
+import { useAppSelector } from '@/lib/redux/hooks';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import SidebarHeaderSkeleton from './SidebarHeaderSkeleton';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '../ui/collapsible';
+import { navItems, otherNavItems } from '@/lib/utils/menu';
+
+const SideBar = () => {
+  const { user } = useAppSelector((state) => state.auth);
+  const { open, state } = useSidebar();
+  const pathname = usePathname();
+
+  return (
+    <Sidebar collapsible='icon'>
+      <SidebarHeader>
+        <div
+          className={`bg-muted-foreground text-white rounded-md border border-muted-foreground/50 ${state === 'expanded' ? 'w-full px-2 py-2' : 'bg-transparent border-none'} transition-all duration-300 ease-in-out`}
+        >
+          {user ? (
+            <div className='flex justify-between items-center'>
+              <Avatar
+                className={`w-8 h-8 ${state === 'expanded' ? 'mr-2' : ''} transition-all duration-300 ease-in-out`}
+              >
+                <AvatarImage src={user?.avatar} alt={user?.firstName} />
+                <AvatarFallback>
+                  {user ? `${user?.firstName?.[0]}${user?.lastName?.[0]}` : 'U'}
+                </AvatarFallback>
+              </Avatar>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  {open && (
+                    <div>
+                      <p className='text-sm'>[Company Name]</p>
+                      <p className='text-sm'>
+                        {user?.firstName} {user?.lastName}
+                      </p>
+                      <p className='text-xs text-muted'>{user?.role}</p>
+                    </div>
+                  )}
+                </SidebarMenuItem>
+              </SidebarMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton className='hover:bg-accent-foreground/10 w-fit'>
+                    <ChevronDown className='ml-auto' />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className='w-full'>
+                  <DropdownMenuItem className='whitespace-nowr'>
+                    [Company Name 2]
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>[Company Name 3]</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          ) : (
+            <SidebarHeaderSkeleton />
+          )}
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup title='Main'>
+          <SidebarGroupLabel>General</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Collapsible
+                    key={item.label}
+                    defaultOpen={pathname.startsWith(item.href)}
+                  >
+                    <SidebarMenuItem className='cursor-pointer'>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton
+                          className={`hover:bg-accent-foreground/10 w-full ${pathname === item.href ? 'bg-accent' : ''}`}
+                        >
+                          {Icon && <Icon className='mr-2' />}
+                          {item.label}
+                          {item.subItems && (
+                            <ChevronDown className='ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180' />
+                          )}
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          {item.subItems?.map((subItem) => {
+                            const SubIcon = subItem.icon;
+                            return (
+                              <Link
+                                key={subItem.label}
+                                href={subItem.href}
+                                passHref
+                              >
+                                <SidebarMenuItem className='cursor-pointer'>
+                                  <SidebarMenuButton
+                                    className={`hover:bg-accent-foreground/10 w-full ${pathname === subItem.href ? 'bg-accent' : ''}`}
+                                  >
+                                    {SubIcon && <SubIcon className='mr-2' />}
+                                    {subItem.label}
+                                  </SidebarMenuButton>
+                                </SidebarMenuItem>
+                              </Link>
+                            );
+                          })}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup title='Others'>
+          <SidebarGroupLabel>Others</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {otherNavItems.map((item) => (
+                <Link key={item.label} href={item.href} passHref>
+                  <SidebarMenuItem className='cursor-pointer'>
+                    <SidebarMenuButton
+                      className={`hover:bg-accent-foreground/10 w-full ${pathname === item.href ? 'bg-accent' : ''}`}
+                    >
+                      {item.icon && <item.icon className='mr-2' />}
+                      {item.label}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </Link>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter>Footer Content</SidebarFooter>
+    </Sidebar>
+  );
+};
+
+export default SideBar;

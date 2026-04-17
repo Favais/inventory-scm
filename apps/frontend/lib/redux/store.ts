@@ -1,7 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from './features/auth/authSlice';
 
-const makeStore = () => {
+export const makeStore = () => {
   return configureStore({
     reducer: {
       auth: authReducer,
@@ -9,6 +9,6 @@ const makeStore = () => {
   });
 };
 
-export const store = makeStore();
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export type AppStore = ReturnType<typeof makeStore>;
+export type RootState = ReturnType<typeof makeStore>['getState'];
+export type AppDispatch = ReturnType<typeof makeStore>['dispatch'];

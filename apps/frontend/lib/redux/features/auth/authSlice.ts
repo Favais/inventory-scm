@@ -1,13 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { loginThunk } from './authThunks';
+import { loadUserThunk, loginThunk, logoutThunk } from './authThunks';
+import { User } from '@/types/auth.types';
 
 const initialState = {
-  user: null,
-  accessToken: null,
-  refreshToken: null,
+  user: null as User | null,
+  accessToken: null as string | null,
   isAuthenticated: false,
   isLoading: false,
-  error: null,
+  error: null as string | null,
 };
 const authSlice = createSlice({
   name: 'auth',
@@ -32,12 +32,33 @@ const authSlice = createSlice({
       state.isLoading = false;
       state.user = action.payload.user;
       state.accessToken = action.payload.accessToken;
-      state.refreshToken = action.payload.refreshToken;
       state.isAuthenticated = true;
     });
     builder.addCase(loginThunk.rejected, (state, action) => {
       state.isLoading = false;
       state.error = action.payload || 'Login failed';
+    });
+
+    // Load user thunk cases
+    builder.addCase(loadUserThunk.pending, (state) => {
+      state.isLoading = true;
+      state.error = null;
+    });
+    builder.addCase(loadUserThunk.fulfilled, (state, action) => {
+      state.isLoading = false;
+      state.user = action.payload;
+      state.isAuthenticated = true;
+    });
+    builder.addCase(loadUserThunk.rejected, (state, action) => {
+      state.isLoading = false;
+      state.error = action.payload || 'Failed to load user';
+    });
+
+    // Handle logout case (if needed)
+    builder.addCase(logoutThunk.fulfilled, (state) => {
+      state.user = null;
+      state.accessToken = null;
+      state.isAuthenticated = false;
     });
   },
 });

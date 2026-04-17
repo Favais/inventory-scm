@@ -8,8 +8,14 @@ import Link from 'next/link';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { FaGoogle } from 'react-icons/fa';
+import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
+import { useLogin } from '@/hooks/useLogin';
+import { useState } from 'react';
+import SpinLoader from '@/components/SpinLoader';
 
 const Login = () => {
+  const { login, loading, error } = useLogin();
+  const [showPassword, setShowPassword] = useState(false);
   const { register, handleSubmit, watch, setValue } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -29,7 +35,7 @@ const Login = () => {
     rememberMe: boolean;
   }) => {
     try {
-      console.log('Login data:', data);
+      login(data);
     } catch (err) {
       console.error('Login error:', err);
     }
@@ -38,14 +44,14 @@ const Login = () => {
     <div className='flex h-screen'>
       <div className='flex-1 h-full p-2 rounded-3xl'>
         <div className='rounded-3xl h-full overflow-hidden'>
-          <LoginPattern>
+          {/* <LoginPattern>
             <div className='flex text-white flex-col gap-6 relative z-10 p-8'>
               <p className='leading-7'>You can easily Manage</p>
               <p className='text-4xl font-light'>
                 Inventory and Supplychain <br /> Handled all in one place
               </p>
             </div>
-          </LoginPattern>
+          </LoginPattern> */}
         </div>
       </div>
       <div className='flex-1'>
@@ -68,12 +74,28 @@ const Login = () => {
               </div>
               {isEmailValid && (
                 <>
-                  <Input
-                    type='password'
-                    placeholder='Password'
-                    {...register('password')}
-                    className='border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary'
-                  />
+                  <div className='relative'>
+                    <Input
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder='Password'
+                      {...register('password')}
+                      className='border border-gray-300 rounded-md px-4 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-primary'
+                    />
+                    <button
+                      type='button'
+                      onClick={() => setShowPassword(!showPassword)}
+                      className='absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors'
+                      aria-label={
+                        showPassword ? 'Hide password' : 'Show password'
+                      }
+                    >
+                      {showPassword ? (
+                        <AiOutlineEyeInvisible size={20} />
+                      ) : (
+                        <AiOutlineEye size={20} />
+                      )}
+                    </button>
+                  </div>
                   <div className='flex items-center justify-between gap-4'>
                     <label className='flex items-center gap-2 cursor-pointer'>
                       <input
@@ -96,9 +118,9 @@ const Login = () => {
               )}
               <button
                 type='submit'
-                className='bg-primary text-white rounded-md px-4 py-2 hover:bg-primary/90 transition-colors duration-300'
+                className='bg-primary flex justify-center text-white rounded-md px-4 py-2 hover:bg-primary/90 transition-colors duration-300'
               >
-                Sign In
+                {loading ? <SpinLoader /> : 'Sign in'}
               </button>
             </form>
             <div>

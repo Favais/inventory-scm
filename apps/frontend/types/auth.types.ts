@@ -1,4 +1,35 @@
-import { loginSchema } from '@/schemas';
-import z from 'zod';
+export interface LoginRequest {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+}
 
-export type LoginRequest = z.infer<typeof loginSchema>;
+export enum UserRole {
+  ADMIN = 'ADMIN',
+  MANAGER = 'MANAGER',
+  CLERK = 'CLERK',
+  VIEWER = 'VIEWER',
+}
+export interface User {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: UserRole;
+  isActive: boolean;
+  lastLogin?: string;
+  createdAt: string;
+}
+export interface LoginResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: User;
+}
+
+export interface LoadUserResponse {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+}

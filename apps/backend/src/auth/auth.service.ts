@@ -60,7 +60,7 @@ export class AuthService {
     const user = await this.validateUser(data.email, data.password);
 
     if (!user) {
-      throw new ConflictException('Invalid email or password');
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     // Check if user is active

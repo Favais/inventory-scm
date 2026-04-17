@@ -1,12 +1,26 @@
 // lib/api.ts
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { TokenStorage } from './utils/storage';
-import { promise } from 'zod';
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001',
   withCredentials: true,
 });
+
+api.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    const accessToken = TokenStorage.prototype.getAccessToken();
+
+    if (accessToken && config.headers) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+
+    return config;
+  },
+  (error: AxiosError) => {
+    return Promise.reject(error);
+  },
+);
 
 api.interceptors.response.use(
   (response) => response,
@@ -15,7 +29,17 @@ api.interceptors.response.use(
       _retry?: boolean;
     };
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const isExcludedRoute =
+      originalRequest.url?.includes('/auth/login') ||
+      originalRequest.url?.includes('/auth/register') ||
+      originalRequest.url?.includes('/auth/refresh');
+
+    // If error is 401 and we haven't retried yet
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !isExcludedRoute
+    ) {
       originalRequest._retry = true;
 
       try {
