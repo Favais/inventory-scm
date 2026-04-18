@@ -1,4 +1,5 @@
 'use client';
+import { StatCards } from '@/components/dashboard/StatCards';
 import PageLoader from '@/components/Loader';
 import SpinLoader from '@/components/SpinLoader';
 import { Button } from '@/components/ui/button';
@@ -38,16 +39,7 @@ const DashboardPage = () => {
   }
   return (
     <div className='p-4'>
-      <h1 className='text-2xl font-bold mb-4'>Dashboard</h1>
-      <p>
-        Welcome to the Inventory Management System Dashboard!{' '}
-        {authState.user?.firstName
-          ? `Hello, ${authState.user.firstName}!`
-          : 'Loading user information...'}
-      </p>
-      <Button onClick={logout} disabled={loading}>
-        {loading ? <SpinLoader /> : 'Logout'}
-      </Button>
+      <StatCards />
     </div>
   );
 };

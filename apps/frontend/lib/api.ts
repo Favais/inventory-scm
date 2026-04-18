@@ -62,11 +62,12 @@ api.interceptors.response.use(
 
         return api(originalRequest);
       } catch (error) {
+        console.log(error);
+
         // Refresh failed → logout
-        TokenStorage.prototype.clearTokens();
-        if (typeof window !== 'undefined') {
-          window.location.href = '/login';
-        }
+        // if (typeof window !== 'undefined') {
+        //   window.location.href = '/login';
+        // }
         return Promise.reject(error);
       }
     }
