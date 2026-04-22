@@ -1,5 +1,9 @@
 'use client';
+import CategoryDistribution from '@/components/dashboard/CategoryDistribution';
+import QuickActions from '@/components/dashboard/QuickActions';
+import RecentActivity from '@/components/dashboard/RecentActivity';
 import { StatCards } from '@/components/dashboard/StatCards';
+import StockMvChart from '@/components/dashboard/StockMvChart';
 import PageLoader from '@/components/Loader';
 import SpinLoader from '@/components/SpinLoader';
 import { Button } from '@/components/ui/button';
@@ -38,8 +42,14 @@ const DashboardPage = () => {
     return <div>Error: {authState.error}</div>;
   }
   return (
-    <div className='p-4'>
+    <div className='p-4 space-y-4'>
       <StatCards />
+      <div className='grid grid-cols-[2fr_2fr_1fr] gap-4'>
+        <StockMvChart />
+        <CategoryDistribution />
+        <QuickActions />
+      </div>
+      {/* <RecentActivity /> */}
     </div>
   );
 };

@@ -45,14 +45,14 @@ const StatCard = ({
         </div>
         <div className='flex w-full items-end justify-end'>
           {trend && (
-            <p
+            <div
               className={`mt-2 text-sm flex flex-col text-right justify-between ${trend.isPositive ? 'text-green-600' : 'text-red-600'}`}
             >
               <p>
                 {trend.isPositive ? '↑' : '↓'} {Math.abs(trend.value)}%
               </p>
               <span className='text-gray-500 ml-1'>vs last month</span>
-            </p>
+            </div>
           )}
         </div>
         {/* <div className={`p-3 rounded-full ${colorClasses[color]}`}>
@@ -65,7 +65,7 @@ const StatCard = ({
 
 export const StatCards = () => {
   return (
-    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6'>
+    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
       {mockStatCards.map((mockstat, idx) => {
         return (
           <StatCard
