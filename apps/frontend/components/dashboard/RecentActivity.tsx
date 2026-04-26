@@ -1,79 +1,178 @@
-import React from 'react';
-import { Table, TableHeader } from '../ui/table';
+'use client';
+import React, { useMemo, useState } from 'react';
 import DataTable from '../tables/DataTable';
 import type { RecentActivity } from '../tables/columns';
 import { RecentActivityColumn } from '../tables/columns';
+import {
+  ColumnDef,
+  ColumnFiltersState,
+  FilterFn,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+} from '@tanstack/react-table';
+import Filter from '../tables/Filter';
+import Search from './Search';
+import { DatePickerWithRange } from './DateRange';
+
+interface DataTableProps<TData, TValue> {
+  columns: ColumnDef<TData, TValue>[];
+  data: TData[];
+}
 
 const RecentActivity = () => {
-  const recentActivityData: RecentActivity[] = [
-    {
-      date: '2026-04-21',
-      productName: 'Things Fall Apart',
-      category: 'Novel',
-      quantity: 3,
-      amount: 7500,
-      status: 'Completed',
+  const [globalFilter, setGlobalFilter] = useState('');
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const data: RecentActivity[] = useMemo(
+    () => [
+      {
+        orderId: 'ORD-1001',
+        date: '2026-04-21',
+        customerName: 'Bright Books Ltd',
+        warehouse: 'Benin Main Warehouse',
+        quantity: 3,
+        totalAmount: 7500,
+        paymentStatus: 'Paid',
+        orderStatus: 'Completed',
+      },
+      {
+        orderId: 'ORD-1002',
+        date: '2026-04-21',
+        customerName: 'Knowledge Hub Store',
+        warehouse: 'Benin Main Warehouse',
+        quantity: 2,
+        totalAmount: 6000,
+        paymentStatus: 'Paid',
+        orderStatus: 'Completed',
+      },
+      {
+        orderId: 'ORD-1003',
+        date: '2026-04-20',
+        customerName: 'City Scholars Bookshop',
+        warehouse: 'Lagos Central Warehouse',
+        quantity: 5,
+        totalAmount: 25000,
+        paymentStatus: 'Paid',
+        orderStatus: 'Completed',
+      },
+      {
+        orderId: 'ORD-1004',
+        date: '2026-04-20',
+        customerName: 'Future Leaders Academy',
+        warehouse: 'Abuja Distribution Center',
+        quantity: 10,
+        totalAmount: 15000,
+        paymentStatus: 'Pending',
+        orderStatus: 'Pending',
+      },
+      {
+        orderId: 'ORD-1005',
+        date: '2026-04-19',
+        customerName: 'Growth Mindset Stores',
+        warehouse: 'Benin Main Warehouse',
+        quantity: 4,
+        totalAmount: 12000,
+        paymentStatus: 'Paid',
+        orderStatus: 'Completed',
+      },
+      {
+        orderId: 'ORD-1006',
+        date: '2026-04-19',
+        customerName: 'Literary World Ltd',
+        warehouse: 'Lagos Central Warehouse',
+        quantity: 2,
+        totalAmount: 5000,
+        paymentStatus: 'Paid',
+        orderStatus: 'Completed',
+      },
+      {
+        orderId: 'ORD-1007',
+        date: '2026-04-18',
+        customerName: 'Divine Grace School',
+        warehouse: 'Abuja Distribution Center',
+        quantity: 6,
+        totalAmount: 9000,
+        paymentStatus: 'Pending',
+        orderStatus: 'Cancelled',
+      },
+      {
+        orderId: 'ORD-1008',
+        date: '2026-04-18',
+        customerName: 'Faith Bookshop',
+        warehouse: 'Benin Main Warehouse',
+        quantity: 3,
+        totalAmount: 10500,
+        paymentStatus: 'Paid',
+        orderStatus: 'Completed',
+      },
+    ],
+    [],
+  );
+  const columns = useMemo(() => RecentActivityColumn, []);
+
+  const dateRangeFilterFn = (row, columnId, value) => {
+    if (!value?.from) return true;
+
+    const rowDate = new Date(row.getValue(columnId));
+    const from = new Date(value.from);
+    const to = new Date(value.to ?? value.from);
+
+    return rowDate >= from && rowDate <= to;
+  };
+
+  const table = useReactTable({
+    data,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    onSortingChange: setSorting,
+    getSortedRowModel: getSortedRowModel(),
+    onColumnFiltersChange: setColumnFilters,
+    getFilteredRowModel: getFilteredRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: 'includesString',
+    filterFns: {
+      dateRange: dateRangeFilterFn,
     },
-    {
-      date: '2026-04-21',
-      productName: 'Rich Dad Poor Dad',
-      category: 'Finance',
-      quantity: 2,
-      amount: 6000,
-      status: 'Completed',
+    state: {
+      sorting,
+      columnFilters,
+      globalFilter,
     },
-    {
-      date: '2026-04-20',
-      productName: 'New Oxford Dictionary',
-      category: 'Education',
-      quantity: 5,
-      amount: 25000,
-      status: 'Completed',
-    },
-    {
-      date: '2026-04-20',
-      productName: 'JAMB Past Questions',
-      category: 'Exam Prep',
-      quantity: 10,
-      amount: 15000,
-      status: 'Pending',
-    },
-    {
-      date: '2026-04-19',
-      productName: 'Atomic Habits',
-      category: 'Self Help',
-      quantity: 4,
-      amount: 12000,
-      status: 'Completed',
-    },
-    {
-      date: '2026-04-19',
-      productName: 'Half of a Yellow Sun',
-      category: 'Novel',
-      quantity: 2,
-      amount: 5000,
-      status: 'Completed',
-    },
-    {
-      date: '2026-04-18',
-      productName: 'Primary School Mathematics',
-      category: 'Education',
-      quantity: 6,
-      amount: 9000,
-      status: 'Cancelled',
-    },
-    {
-      date: '2026-04-18',
-      productName: 'Bible (NIV)',
-      category: 'Religious',
-      quantity: 3,
-      amount: 10500,
-      status: 'Completed',
-    },
-  ];
+  });
   return (
-    <div className='rounded-lg shadow p-4'>
-      <DataTable columns={RecentActivityColumn} data={recentActivityData} />
+    <div className='rounded-lg shadow'>
+      <div className='flex justify-between items-center rounded-t-lg p-2'>
+        <h2 className='p-2'>Recent Activities</h2>
+        {/* <div className=''>
+          <Tabs defaultValue='purchase' className=''>
+            <TabsList className='w-full'>
+              <TabsTrigger value='purchase'>Purchase Order</TabsTrigger>
+              <TabsTrigger value='supply'>Supply Order</TabsTrigger>
+              <TabsTrigger value='stock'>Stock Transfer</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div> */}
+        <div className='flex'>
+          <Search
+            SearchValue={globalFilter}
+            onSearchChange={setGlobalFilter}
+            placeholder={'Search by Order ID, Customer Name etc'}
+          />
+          <Filter
+            columnFilters={columnFilters}
+            setColumnFilters={setColumnFilters}
+            table={table}
+          />
+        </div>
+      </div>
+      <DataTable columns={RecentActivityColumn} table={table} />
     </div>
   );
 };

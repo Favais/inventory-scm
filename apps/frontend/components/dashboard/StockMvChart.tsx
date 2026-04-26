@@ -35,7 +35,7 @@ export const stockMovementData: StockMovement[] = [
 
 const StockMvChart = () => {
   return (
-    <div className='rounded-lg shadow p-4 cursor-pointer hover:shadow-lg h-full'>
+    <div className='rounded-lg shadow p-3 cursor-pointer hover:shadow-lg h-full'>
       <div className='flex justify-between p-2'>
         <p className='text-s font-medium text-gray-600'>Stock Movement</p>
         <Select defaultValue='monthly'>

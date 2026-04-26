@@ -33,7 +33,7 @@ const COLORS = {
 };
 const CategoryDistribution = () => {
   return (
-    <div className='shadow rounded-lg p-4'>
+    <div className='shadow rounded-lg p-3'>
       <div className='p-2'>
         <p className='text-sm font-medium'>Category Distribution</p>
       </div>

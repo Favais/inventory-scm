@@ -40,7 +40,7 @@ const QuickActions = () => {
     },
   ];
   return (
-    <div className='bg-white rounded-lg shadow p-4'>
+    <div className='bg-white rounded-lg shadow p-3'>
       <h3 className='text-lg font-semibold text-gray-900 mb-4'>
         Quick Actions
       </h3>

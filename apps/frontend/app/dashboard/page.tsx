@@ -1,5 +1,6 @@
 'use client';
 import CategoryDistribution from '@/components/dashboard/CategoryDistribution';
+import { DatePickerWithRange } from '@/components/dashboard/DateRange';
 import QuickActions from '@/components/dashboard/QuickActions';
 import RecentActivity from '@/components/dashboard/RecentActivity';
 import { StatCards } from '@/components/dashboard/StatCards';
@@ -23,7 +24,6 @@ const DashboardPage = () => {
   const authState = useAppSelector((state: RootState) => state.auth);
   const router = useRouter();
   const dispatch = useAppDispatch();
-  console.log(authState);
   // useEffect(() => {
   //   if (!authState.user || !authState.isAuthenticated) {
   //     router.push('/login');
@@ -42,14 +42,14 @@ const DashboardPage = () => {
     return <div>Error: {authState.error}</div>;
   }
   return (
-    <div className='p-4 space-y-4'>
+    <div className='h-full p-3 space-y-4'>
       <StatCards />
-      <div className='grid grid-cols-[2fr_2fr_1fr] gap-4'>
+      <div className='grid grid-cols-[2fr_2fr_1fr] gap-3'>
         <StockMvChart />
         <CategoryDistribution />
         <QuickActions />
       </div>
-      {/* <RecentActivity /> */}
+      <RecentActivity />
     </div>
   );
 };

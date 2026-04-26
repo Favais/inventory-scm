@@ -5,7 +5,7 @@ import { Input } from '../ui/input';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
-const Search = ({ SearchValue, onSearchChange }) => {
+const Search = ({ SearchValue, onSearchChange, placeholder }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -19,10 +19,10 @@ const Search = ({ SearchValue, onSearchChange }) => {
       <Input
         value={SearchValue}
         onChange={(e) => onSearchChange(e.target.value)}
-        placeholder='Search...'
+        placeholder={placeholder}
         className={cn(
           'transition-opacity duration-300 ',
-          isSearchOpen ? 'opacity-100' : 'opacity-0 w-0 p-0',
+          isSearchOpen ? 'opacity-100 w-60' : 'opacity-0 w-0 p-0',
         )}
       />
       <Button

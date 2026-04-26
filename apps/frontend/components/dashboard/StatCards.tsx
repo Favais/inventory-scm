@@ -33,7 +33,7 @@ const StatCard = ({
 
   return (
     <div
-      className={`rounded-lg shadow p-4 ${onClick ? 'cursor-pointer hover:shadow-lg transition-shadow' : ''}`}
+      className={`rounded-lg shadow p-3 ${onClick ? 'cursor-pointer hover:shadow-lg transition-shadow' : ''}`}
       onClick={onClick}
     >
       <div className='flex gap-4 justify-between'>
@@ -65,7 +65,7 @@ const StatCard = ({
 
 export const StatCards = () => {
   return (
-    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
+    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3'>
       {mockStatCards.map((mockstat, idx) => {
         return (
           <StatCard
