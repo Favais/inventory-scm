@@ -54,7 +54,7 @@ const Filter = ({ columnFilters, setColumnFilters, table }) => {
   return (
     <div>
       <Popover>
-        <PopoverTrigger>
+        <PopoverTrigger asChild>
           <Button
             variant='outline'
             className='rounded-sm border-none shadow-none'

@@ -25,14 +25,12 @@ const NavBreadcrumb = () => {
             const isLast = idx === pathSegments.length - 1;
             return (
               <div key={idx} className='flex items-center'>
+                <BreadcrumbSeparator />
                 <BreadcrumbItem key={idx}>
                   {isLast ? (
                     <BreadcrumbPage>{label}</BreadcrumbPage>
                   ) : (
                     <div>
-                      <BreadcrumbSeparator>
-                        <Slash className='w-4 h-4' />
-                      </BreadcrumbSeparator>
                       <BreadcrumbLink href={segment}>{label}</BreadcrumbLink>
                     </div>
                   )}

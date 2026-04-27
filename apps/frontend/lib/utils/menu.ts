@@ -24,7 +24,7 @@ export const navItems = [
     subItems: [
       {
         label: 'Products',
-        href: '/inventory/products',
+        href: '/dashboard/inventory/products',
       },
       {
         label: 'Categories',

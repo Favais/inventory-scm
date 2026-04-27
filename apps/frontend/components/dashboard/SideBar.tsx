@@ -31,12 +31,29 @@ import {
   CollapsibleTrigger,
 } from '../ui/collapsible';
 import { navItems, otherNavItems } from '@/lib/utils/menu';
+import { cn } from '@/lib/utils';
 
 const SideBar = () => {
   const { user } = useAppSelector((state) => state.auth);
   const { open, state } = useSidebar();
   const pathname = usePathname();
 
+  const isRouteActive = (pathname: string, href: string, exact = false) => {
+    if (exact) return pathname === href;
+
+    return pathname === href || pathname.startsWith(href + '/.');
+  };
+
+  const isParentActive = (
+    pathname: string,
+    item: { href: string; subItems?: any[]; exact?: boolean },
+  ) => {
+    if (isRouteActive(pathname, item.href)) return true;
+
+    return item.subItems?.some((subItem) =>
+      isRouteActive(pathname, subItem.href),
+    );
+  };
   return (
     <Sidebar collapsible='icon'>
       <SidebarHeader>
@@ -93,15 +110,32 @@ const SideBar = () => {
             <SidebarMenu>
               {navItems.map((item) => {
                 const Icon = item.icon;
-                return (
-                  <Collapsible
-                    key={item.label}
-                    defaultOpen={pathname.startsWith(item.href)}
-                  >
-                    <SidebarMenuItem className='cursor-pointer'>
-                      <CollapsibleTrigger asChild>
+                const isActive = isParentActive(pathname, item);
+                if (!item.subItems) {
+                  return (
+                    <Link key={item.label} href={item.href}>
+                      <SidebarMenuItem>
                         <SidebarMenuButton
-                          className={`hover:bg-accent-foreground/10 w-full ${pathname === item.href ? 'bg-accent' : ''}`}
+                          className={cn(
+                            'w-full hover:bg-accent-foreground/10',
+                            isActive && 'bg-accent',
+                          )}
+                        >
+                          {Icon && <Icon className='mr-2' />}
+                          {item.label}
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    </Link>
+                  );
+                }
+                return (
+                  <Collapsible key={item.label}>
+                    <SidebarMenuItem className='cursor-pointer'>
+                      <CollapsibleTrigger className='group' asChild>
+                        <SidebarMenuButton
+                          className={cn(
+                            ` hover:bg-accent-foreground/10 w-full ${isActive && 'bg-accent'}`,
+                          )}
                         >
                           {Icon && <Icon className='mr-2' />}
                           {item.label}
@@ -114,11 +148,17 @@ const SideBar = () => {
                         <SidebarMenuSub>
                           {item.subItems?.map((subItem) => {
                             const SubIcon = subItem.icon;
+                            console.log(
+                              'Path:' + pathname,
+                              'href:' + subItem.href,
+                            );
+
                             return (
                               <Link
                                 key={subItem.label}
                                 href={subItem.href}
                                 passHref
+                                className={''}
                               >
                                 <SidebarMenuItem className='cursor-pointer'>
                                   <SidebarMenuButton
