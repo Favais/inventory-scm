@@ -148,10 +148,6 @@ const SideBar = () => {
                         <SidebarMenuSub>
                           {item.subItems?.map((subItem) => {
                             const SubIcon = subItem.icon;
-                            console.log(
-                              'Path:' + pathname,
-                              'href:' + subItem.href,
-                            );
 
                             return (
                               <Link

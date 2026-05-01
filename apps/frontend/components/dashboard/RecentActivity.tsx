@@ -26,9 +26,31 @@ interface DataTableProps<TData, TValue> {
 const RecentActivity = () => {
   const [globalFilter, setGlobalFilter] = useState('');
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
-  );
+
+  const orderFilters = [
+    {
+      id: 'orderStatus',
+      label: 'Order Status',
+      type: 'select',
+      options: ['All', 'Pending', 'Processing', 'Completed', 'Cancelled'],
+    },
+    {
+      id: 'paymentStatus',
+      label: 'Payment Status',
+      type: 'select',
+      options: ['All', 'Paid', 'Pending', 'Partial'],
+    },
+    {
+      id: 'date',
+      label: 'Date',
+      type: 'date',
+    },
+    {
+      id: 'totalAmount',
+      label: 'Total Amount',
+      type: 'numberRange',
+    },
+  ];
   const data: RecentActivity[] = useMemo(
     () => [
       {
@@ -133,7 +155,6 @@ const RecentActivity = () => {
     getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
-    onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     globalFilterFn: 'includesString',
@@ -142,12 +163,11 @@ const RecentActivity = () => {
     },
     state: {
       sorting,
-      columnFilters,
       globalFilter,
     },
   });
   return (
-    <div className='rounded-lg shadow'>
+    <div className='bg-white rounded-lg shadow'>
       <div className='flex justify-between items-center rounded-t-lg p-2'>
         <h2 className='p-2'>Recent Activities</h2>
         {/* <div className=''>
@@ -165,11 +185,7 @@ const RecentActivity = () => {
             onSearchChange={setGlobalFilter}
             placeholder={'Search by Order ID, Customer Name etc'}
           />
-          <Filter
-            columnFilters={columnFilters}
-            setColumnFilters={setColumnFilters}
-            table={table}
-          />
+          <Filter table={table} filters={orderFilters} />
         </div>
       </div>
       <DataTable columns={RecentActivityColumn} table={table} />

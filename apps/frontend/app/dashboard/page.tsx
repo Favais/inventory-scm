@@ -42,7 +42,7 @@ const DashboardPage = () => {
     return <div>Error: {authState.error}</div>;
   }
   return (
-    <div className='h-full p-3 space-y-4'>
+    <div className='h-full p-2 space-y-4 overflow-y-auto'>
       <StatCards />
       <div className='grid grid-cols-[2fr_2fr_1fr] gap-3'>
         <StockMvChart />

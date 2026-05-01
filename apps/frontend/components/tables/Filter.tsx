@@ -1,3 +1,4 @@
+'use client';
 import { CalendarIcon, ChevronDown, FilterIcon } from 'lucide-react';
 import { Button } from '../ui/button';
 import {
@@ -23,6 +24,8 @@ import { type DateRange } from 'react-day-picker';
 import { addDays, format } from 'date-fns';
 import { Field, FieldLabel } from '../ui/field';
 import { Calendar } from '../ui/calendar';
+import { FilterConfig } from '@/types/filter.types';
+import { Slider } from '../ui/slider';
 
 export const ORDER_STATUS = [
   'All',
@@ -34,23 +37,13 @@ export const ORDER_STATUS = [
 
 export const PAYMENT_STATUS = ['All', 'Paid', 'Pending', 'Partial'] as const;
 
-function useColumnFilter(table, columnId) {
-  const column = table.getColumn(columnId);
-
-  return {
-    value: column?.getFilterValue() ?? '',
-    setValue: (val) => column?.setFilterValue(val || undefined),
-  };
-}
-const Filter = ({ columnFilters, setColumnFilters, table }) => {
-  const [date, setDate] = useState<DateRange | undefined>({
-    from: new Date(new Date().getFullYear(), 0, 20),
-    to: addDays(new Date(new Date().getFullYear(), 0, 20), 20),
-  });
-  const orderStatusFilter = useColumnFilter(table, 'orderStatus');
-  const paymentStatusFilter = useColumnFilter(table, 'paymentStatus');
-  const dateStatusFilter = useColumnFilter(table, 'date');
-
+const Filter = ({
+  table,
+  filters,
+}: {
+  table: any;
+  filters: FilterConfig[];
+}) => {
   return (
     <div>
       <Popover>
@@ -68,116 +61,155 @@ const Filter = ({ columnFilters, setColumnFilters, table }) => {
           <PopoverHeader>
             <PopoverTitle>Filter by</PopoverTitle>
           </PopoverHeader>
-          <Field className=''>
-            <FieldLabel className=''>Order Status</FieldLabel>
-            <div>
-              <Select
-                value={orderStatusFilter.value ?? 'All'}
-                onValueChange={(value) =>
-                  orderStatusFilter.setValue(
-                    value === 'All' ? undefined : value,
-                  )
-                }
-              >
-                <SelectTrigger className='w-full max-w-48'>
-                  <SelectValue placeholder='Order Status' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectLabel>Status</SelectLabel>
-                    {ORDER_STATUS.map((status) => (
-                      <SelectItem key={status} value={status}>
-                        {status}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-          </Field>
-          <Separator />
-          <Field className=''>
-            <FieldLabel className=''>Payment Status</FieldLabel>
-            <div>
-              <Select
-                value={paymentStatusFilter.value ?? 'All'}
-                onValueChange={(value) =>
-                  paymentStatusFilter.setValue(
-                    value === 'All' ? undefined : value,
-                  )
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder='Payment Status' />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_STATUS.map((status) => (
-                    <SelectItem key={status} value={status}>
-                      {status}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </Field>
-          <Separator />
-          <Field className='mx-auto'>
-            <FieldLabel htmlFor='date-picker-range'>Date</FieldLabel>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  id='date-picker-range'
-                  variant='outline'
-                  className='justify-start'
-                >
-                  <CalendarIcon />
-                  {date?.from ? (
-                    date.to ? (
-                      <>
-                        {format(date.from, 'LLL dd, y')} -{' '}
-                        {format(date.to, 'LLL dd, y')}
-                      </>
-                    ) : (
-                      format(date.from, 'LLL dd, y')
-                    )
-                  ) : (
-                    <span>Pick a date</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                className='w-auto p-0 scale-75'
-                align='center'
-                side='right'
-              >
-                <Calendar
-                  className='pb-9'
-                  mode='range'
-                  defaultMonth={date?.from}
-                  selected={dateStatusFilter.value}
-                  onSelect={(range) => {
-                    dateStatusFilter.setValue(range);
-                  }}
-                  numberOfMonths={2}
-                  classNames={{
-                    // months: 'space-y-2',
-                    // month: 'space-y-2',
-                    // caption: 'flex justify-center pt-1 relative items-center',
-                    // caption_label: 'text-sm font-medium',
-                    // nav_button: 'h-6 w-6',
-                    // table: 'w-full border-collapse space-y-1',
-                    // head_row: 'flex',
-                    // head_cell: 'text-muted-foreground w-8 text-xs',
-                    // row: 'flex w-full mt-1',
-                    // cell: 'h-8 w-8 text-center text-xs',
-                    day: 'h-8 w-8 p-0 text-xs',
-                    range_start: 'h-8 w-8',
-                    range_end: 'h-4 w-4',
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
-          </Field>
+          {filters.map((filter) => {
+            const column = table.getColumn(filter.id);
+
+            if (!column) return null;
+
+            const value = column.getFilterValue();
+
+            switch (filter.type) {
+              case 'select':
+                return (
+                  <Field className='' key={filter.id}>
+                    <FieldLabel className=''>{filter.label}</FieldLabel>
+                    <div>
+                      <Select
+                        value={value ?? 'All'}
+                        onValueChange={(value) =>
+                          column.setFilterValue(
+                            value === 'All' ? undefined : value,
+                          )
+                        }
+                      >
+                        <SelectTrigger className='w-full max-w-48'>
+                          <SelectValue placeholder={filter.label} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            <SelectLabel>{filter.label}</SelectLabel>
+                            {filter.options?.map((option) => (
+                              <SelectItem key={option} value={option}>
+                                {option}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </Field>
+                );
+              case 'date': {
+                return (
+                  <Field className='mx-auto' key={filter.id}>
+                    <FieldLabel htmlFor='date-picker-range'>
+                      {filter.label}
+                    </FieldLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          id='date-picker-range'
+                          variant='outline'
+                          className='justify-start'
+                        >
+                          <CalendarIcon />
+                          {value?.from ? (
+                            value.to ? (
+                              <>
+                                {format(value.from, 'LLL dd, y')} -{' '}
+                                {format(value.to, 'LLL dd, y')}
+                              </>
+                            ) : (
+                              format(value.from, 'LLL dd, y')
+                            )
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent
+                        className='w-auto p-0 scale-75'
+                        align='center'
+                        side='right'
+                      >
+                        <Calendar
+                          className='pb-9'
+                          mode='range'
+                          defaultMonth={value?.from}
+                          selected={value}
+                          onSelect={(range) => {
+                            column.setFilterValue(range);
+                          }}
+                          numberOfMonths={2}
+                          classNames={{
+                            // months: 'space-y-2',
+                            // month: 'space-y-2',
+                            // caption: 'flex justify-center pt-1 relative items-center',
+                            // caption_label: 'text-sm font-medium',
+                            // nav_button: 'h-6 w-6',
+                            // table: 'w-full border-collapse space-y-1',
+                            // head_row: 'flex',
+                            // head_cell: 'text-muted-foreground w-8 text-xs',
+                            // row: 'flex w-full mt-1',
+                            // cell: 'h-8 w-8 text-center text-xs',
+                            day: 'h-8 w-8 p-0 text-xs',
+                            range_start: 'h-8 w-8',
+                            range_end: 'h-4 w-4',
+                          }}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </Field>
+                );
+              }
+              case 'numberRange': {
+                return (
+                  <Field key={filter.id} className='mx-auto'>
+                    <FieldLabel htmlFor='amount-range'>
+                      {filter.label}
+                    </FieldLabel>
+                    <Slider
+                      value={value}
+                      min={0}
+                      max={1000000}
+                      step={100}
+                      onValueChange={(newValue) =>
+                        column.setFilterValue(newValue)
+                      }
+                    />
+                    <div className='flex items-center gap-2'>
+                      <Input
+                        id='amount-range'
+                        placeholder='Min'
+                        type='number'
+                        value={value?.[0] ?? ''}
+                        onChange={(e) =>
+                          column.setFilterValue([
+                            e.target.value ? Number(e.target.value) : undefined,
+                            value?.[1],
+                          ])
+                        }
+                      />
+                      <span className='-mx-2 text-sm'>to</span>
+                      <Input
+                        placeholder='Max'
+                        type='number'
+                        value={value?.[1] ?? ''}
+                        onChange={(e) =>
+                          column.setFilterValue([
+                            value?.[0],
+                            e.target.value ? Number(e.target.value) : undefined,
+                          ])
+                        }
+                      />
+                    </div>
+                  </Field>
+                );
+              }
+              default:
+                return null;
+            }
+          })}
         </PopoverContent>
       </Popover>
     </div>

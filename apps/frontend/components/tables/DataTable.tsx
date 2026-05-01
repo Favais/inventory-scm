@@ -24,15 +24,18 @@ const DataTable = <TData, TValue>({
   table,
 }: DataTableProps<TData, TValue>) => {
   return (
-    <div className=' rounded-md'>
-      <div>
+    <div className='rounded-md'>
+      <div className='h-[550px] overflow-y-auto'>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead
+                      key={header.id}
+                      className='sticky top-0 z-10 bg-background'
+                    >
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -75,6 +78,7 @@ const DataTable = <TData, TValue>({
           </TableBody>
         </Table>
       </div>
+
       <div className='flex items-center justify-end space-x-2 py-1'>
         <Button
           variant='outline'

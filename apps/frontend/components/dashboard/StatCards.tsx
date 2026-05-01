@@ -33,7 +33,7 @@ const StatCard = ({
 
   return (
     <div
-      className={`rounded-lg shadow p-3 ${onClick ? 'cursor-pointer hover:shadow-lg transition-shadow' : ''}`}
+      className={`bg-white rounded-lg shadow p-3 ${onClick ? 'cursor-pointer hover:shadow-lg transition-shadow' : ''}`}
       onClick={onClick}
     >
       <div className='flex gap-4 justify-between'>

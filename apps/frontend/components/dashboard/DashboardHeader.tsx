@@ -13,7 +13,7 @@ const DashboardHeader = () => {
     year: 'numeric',
   });
   return (
-    <div className='flex items-center justify-between bg-black/10 p-2 mb-4 rounded-t-2xl'>
+    <div className='flex items-center justify-between bg-white p-2 rounded-2xl m-2'>
       <div className='flex items-center'>
         <SidebarTrigger />
         <div className='ml-4'>
