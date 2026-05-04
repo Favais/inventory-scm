@@ -8,6 +8,8 @@ import {
 import DataTable from '@/components/tables/DataTable';
 import Filter from '@/components/tables/Filter';
 import { Button } from '@/components/ui/button';
+import { useProductFilters } from '@/hooks/useProductFilters';
+import buildSearchParams from '@/lib/utils/buildSearchParams';
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -16,7 +18,10 @@ import {
   SortingState,
   useReactTable,
 } from '@tanstack/react-table';
-import React, { useState } from 'react';
+import { se } from 'date-fns/locale';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import React, { use, useCallback, useEffect, useState } from 'react';
+import { set } from 'zod';
 
 export const products: Product[] = [
   {
@@ -172,7 +177,17 @@ const productFilters = [
 ];
 const Products = () => {
   const [sorting, setSorting] = React.useState<SortingState>([]);
+  const searchParams = useSearchParams();
+  const { replace } = useRouter();
+  const pathname = usePathname();
   const [globalFilter, setGlobalFilter] = useState('');
+  const search = searchParams.get('search');
+
+  const { filters } = useProductFilters();
+
+  useEffect(() => {
+    console.log(filters);
+  }, []);
 
   const productTable = useReactTable({
     columns,
@@ -181,8 +196,9 @@ const Products = () => {
     getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
+    // getFilteredRowModel: getFilteredRowModel(),
     onGlobalFilterChange: setGlobalFilter,
+    manualFiltering: true,
     state: {
       sorting,
       globalFilter,
@@ -193,11 +209,7 @@ const Products = () => {
       <div className='flex justify-between items-center p-2'>
         <h1 className='text-2xl'>Products</h1>
         <div className='flex gap-2'>
-          <Search
-            placeholder='Search products'
-            SearchValue={globalFilter}
-            onSearchChange={setGlobalFilter}
-          />
+          <Search placeholder='Search products' SearchValue={search} />
           <Filter table={productTable} filters={productFilters} />
           <AddProduct />
         </div>

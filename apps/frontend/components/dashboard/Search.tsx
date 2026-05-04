@@ -4,6 +4,7 @@ import { SearchIcon } from 'lucide-react';
 import { Input } from '../ui/input';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useProductFilters } from '@/hooks/useProductFilters';
 
 const Search = ({
   SearchValue,
@@ -11,10 +12,11 @@ const Search = ({
   placeholder,
 }: {
   SearchValue: string;
-  onSearchChange: (value: string) => void;
+  onSearchChange: (data: { search: string }) => void;
   placeholder?: string;
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { search, setSearch } = useProductFilters();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -22,11 +24,12 @@ const Search = ({
       inputRef.current?.focus();
     }
   }, [isSearchOpen]);
+
   return (
     <div className='flex items-center'>
       <Input
-        value={SearchValue}
-        onChange={(e) => onSearchChange(e.target.value)}
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
         placeholder={placeholder}
         className={cn(
           'transition-opacity duration-300 ',

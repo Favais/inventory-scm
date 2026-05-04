@@ -3,7 +3,8 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import StoreProvider from '@/lib/redux/provider';
 import { Toaster } from '@/components/ui/sonner';
-import AuthInit from './AuthInit';
+import AuthInit from './providers/AuthInit';
+import QueryProvider from './providers/providers';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -23,10 +24,12 @@ export default function RootLayout({
     <html lang='en'>
       <body className={`${inter.className} antialiased`}>
         <StoreProvider>
-          <AuthInit>
-            <main>{children}</main>
-          </AuthInit>
-          <Toaster position='top-right' />
+          <QueryProvider>
+            <AuthInit>
+              <main>{children}</main>
+            </AuthInit>
+            <Toaster position='top-right' />
+          </QueryProvider>
         </StoreProvider>
       </body>
     </html>

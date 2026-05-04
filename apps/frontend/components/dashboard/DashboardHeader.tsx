@@ -22,7 +22,7 @@ const DashboardHeader = () => {
         </div>
       </div>
       <div className='flex items-center'>
-        <Search />
+        {/* <Search /> */}
         <Button variant='outline' className='ml-4'>
           <Bell />
         </Button>
