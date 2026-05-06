@@ -20,17 +20,15 @@ export function useProductFilters() {
 
   const [search, setSearch] = useState(searchParams.get('search') || '');
 
-  useEffect(() => {
-    // setSearch(searchParams.get('search') || '');
-  }, [searchParams]);
-
   // 2. Build filters from URL (source of truth)
   const filters: ProductFilters = useMemo(() => {
     return {
       search: searchParams.get('search') || undefined,
-      businessSearch: searchParams.get('businessSearch') || undefined,
+      // businessSearch: searchParams.get('businessSearch') || undefined,
       categoryId: searchParams.get('categoryId') || undefined,
-      page: Number(searchParams.get('page') || 1),
+      page: Number(
+        searchParams.get('page') === null ? 1 : searchParams.get('page'),
+      ),
       isActive: searchParams.get('isActive')
         ? searchParams.get('isActive') === 'true'
         : undefined,
@@ -46,7 +44,7 @@ export function useProductFilters() {
   // 3. URL updater (single function for everything)
   const updateFilters = useCallback(
     (newValues: Partial<ProductFilters>) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(window.location.search);
 
       Object.entries(newValues).forEach(([key, value]) => {
         if (value === undefined || value === null || value === '') {
@@ -57,13 +55,13 @@ export function useProductFilters() {
       });
 
       // reset page when filters change
-      if (!newValues.page) {
-        params.set('page', '1');
-      }
+      //   if (!newValues.page) {
+      //     params.set('page', '1');
+      //   }
 
       replace(`${pathname}?${params.toString()}`);
     },
-    [searchParams, pathname, replace],
+    [pathname, replace],
   );
 
   // 4. Debounced search sync
@@ -71,9 +69,9 @@ export function useProductFilters() {
     const t = setTimeout(() => {
       updateFilters({ search });
     }, 400);
-
+    console.log('search changed', search, filters.search);
     return () => clearTimeout(t);
-  }, [search, updateFilters]);
+  }, [search, updateFilters, filters.search]);
 
   return {
     filters,

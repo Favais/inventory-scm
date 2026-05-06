@@ -26,6 +26,8 @@ import { Field, FieldLabel } from '../ui/field';
 import { Calendar } from '../ui/calendar';
 import { FilterConfig } from '@/types/filter.types';
 import { Slider } from '../ui/slider';
+import { useProductFilters } from '@/hooks/useProductFilters';
+import { Switch } from '../ui/switch';
 
 export const ORDER_STATUS = [
   'All',
@@ -39,11 +41,15 @@ export const PAYMENT_STATUS = ['All', 'Paid', 'Pending', 'Partial'] as const;
 
 const Filter = ({
   table,
-  filters,
+  filtersSetup,
 }: {
   table: any;
-  filters: FilterConfig[];
+  filtersSetup: FilterConfig[];
 }) => {
+  const { updateFilters, filters } = useProductFilters();
+
+  console.log(filters);
+
   return (
     <div>
       <Popover>
@@ -61,7 +67,7 @@ const Filter = ({
           <PopoverHeader>
             <PopoverTitle>Filter by</PopoverTitle>
           </PopoverHeader>
-          {filters.map((filter) => {
+          {filtersSetup.map((filter) => {
             const column = table.getColumn(filter.id);
 
             if (!column) return null;
@@ -77,9 +83,9 @@ const Filter = ({
                       <Select
                         value={value ?? 'All'}
                         onValueChange={(value) =>
-                          column.setFilterValue(
-                            value === 'All' ? undefined : value,
-                          )
+                          updateFilters({
+                            [filter.id]: value === 'All' ? undefined : value,
+                          })
                         }
                       >
                         <SelectTrigger className='w-full max-w-48'>
@@ -203,6 +209,22 @@ const Filter = ({
                         }
                       />
                     </div>
+                  </Field>
+                );
+              }
+              case 'switch': {
+                return (
+                  <Field key={filter.id} className='mx-auto'>
+                    <FieldLabel htmlFor={filter.id}>{filter.label}</FieldLabel>
+                    <Switch
+                      id={filter.id}
+                      checked={filters[filter.id] ?? false}
+                      onCheckedChange={(checked) =>
+                        updateFilters({
+                          [filter.id]: checked,
+                        })
+                      }
+                    />
                   </Field>
                 );
               }

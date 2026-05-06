@@ -13,15 +13,19 @@ import {
   TableRow,
 } from '../ui/table';
 import { Button } from '../ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import PageLoader from '../Loader';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   table: TanStackTable<TData>;
+  isLoading?: boolean;
 }
 
 const DataTable = <TData, TValue>({
   columns,
   table,
+  isLoading,
 }: DataTableProps<TData, TValue>) => {
   return (
     <div className='rounded-md'>
@@ -49,7 +53,17 @@ const DataTable = <TData, TValue>({
             ))}
           </TableHeader>
           <TableBody className='p-2'>
-            {table.getRowModel().rows?.length ? (
+            {isLoading ? (
+              Array.from({ length: 10 }).map((_, i) => (
+                <tr key={i}>
+                  {columns.map((_, j) => (
+                    <td key={j} className='py-4 px-4'>
+                      <Skeleton className='h-4 w-full' />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}

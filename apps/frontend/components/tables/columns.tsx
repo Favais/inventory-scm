@@ -188,7 +188,9 @@ export const Productscolumns: ColumnDef<Product>[] = [
     header: 'Product',
     cell: ({ row }) => {
       const name = row.getValue('name') as string;
-      return <span className='font-medium'>{name}</span>;
+      return (
+        <span className='font-medium whitespace-break-spaces'>{name}</span>
+      );
     },
   },
 
@@ -207,7 +209,9 @@ export const Productscolumns: ColumnDef<Product>[] = [
     header: 'Category',
     cell: ({ row }) => {
       const category = row.getValue('category') as string;
-      return <Badge className={getCategoryColor(category)}>{category}</Badge>;
+      return (
+        <Badge className={getCategoryColor(category)}>{category.name}</Badge>
+      );
     },
     filterFn: 'equalsString',
   },
@@ -233,10 +237,10 @@ export const Productscolumns: ColumnDef<Product>[] = [
   },
 
   {
-    accessorKey: 'price',
+    accessorKey: 'unitPrice',
     header: 'Price',
     cell: ({ row }) => {
-      const price = row.getValue('price') as number;
+      const price = row.getValue('unitPrice') as number;
 
       return <span>₦{price.toLocaleString()}</span>;
     },
@@ -244,14 +248,14 @@ export const Productscolumns: ColumnDef<Product>[] = [
   },
 
   {
-    accessorKey: 'status',
+    accessorKey: 'isActive',
     header: 'Status',
     cell: ({ row }) => {
-      const status = row.getValue('status') as string;
+      const status = row.getValue('isActive') as boolean;
 
       return (
-        <Badge variant={status === 'active' ? 'default' : 'secondary'}>
-          {status}
+        <Badge variant={status ? 'default' : 'secondary'}>
+          {status ? 'Active' : 'Inactive'}
         </Badge>
       );
     },

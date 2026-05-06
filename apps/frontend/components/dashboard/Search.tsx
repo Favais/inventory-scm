@@ -5,18 +5,20 @@ import { Input } from '../ui/input';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useProductFilters } from '@/hooks/useProductFilters';
+import { useSearchParams } from 'next/navigation';
 
 const Search = ({
-  SearchValue,
-  onSearchChange,
+  search,
+  setSearch,
   placeholder,
 }: {
-  SearchValue: string;
-  onSearchChange: (data: { search: string }) => void;
+  search: string;
+  setSearch: (search: string) => void;
   placeholder?: string;
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const { search, setSearch } = useProductFilters();
+  const searchParams = useSearchParams();
+  const { updateFilters } = useProductFilters();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
