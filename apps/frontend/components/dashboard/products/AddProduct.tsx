@@ -23,6 +23,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { useCreateProduct } from '@/hooks/useCreateProduct';
+import { cn } from '@/lib/utils';
 import { ProductFormValues, productSchema, unitOfMeasureEnum } from '@/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -155,15 +156,22 @@ const AddProduct = () => {
                 <Field>
                   <FieldLabel htmlFor='product-sku'>SKU</FieldLabel>
                   <Input
-                    {...register('sku')}
+                    className={cn(errors.sku?.message ? ' bg-red-50' : '')}
+                    {...(register('sku') ?? {})}
                     id='product-sku'
                     placeholder='Enter product SKU'
                   />
+                  {errors.sku && (
+                    <p className='text-sm text-red-500 mt-1'>
+                      {errors.sku.message}
+                    </p>
+                  )}
                 </Field>
                 <Field>
                   <FieldLabel htmlFor='product-barcode'>Barcode</FieldLabel>
                   <Input
-                    {...register('barcode')}
+                    className={cn(errors.barcode?.message ? ' bg-red-50' : '')}
+                    {...(register('barcode') ?? {})}
                     id='product-barcode'
                     placeholder='Enter product barcode'
                   />

@@ -1,5 +1,6 @@
 'use client';
 
+import { se } from 'date-fns/locale';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -9,8 +10,7 @@ export type ProductFilters = {
   categoryId?: string;
   page: number;
   isActive?: boolean;
-  priceMin?: number;
-  priceMax?: number;
+  price: number[];
 };
 
 export function useProductFilters() {
@@ -32,11 +32,8 @@ export function useProductFilters() {
       isActive: searchParams.get('isActive')
         ? searchParams.get('isActive') === 'true'
         : undefined,
-      priceMin: searchParams.get('priceMin')
-        ? Number(searchParams.get('priceMin'))
-        : undefined,
-      priceMax: searchParams.get('priceMax')
-        ? Number(searchParams.get('priceMax'))
+      price: searchParams.get('price')
+        ? searchParams.get('price')!.split(',').map(Number)
         : undefined,
     };
   }, [searchParams]);
@@ -47,7 +44,7 @@ export function useProductFilters() {
       const params = new URLSearchParams(window.location.search);
 
       Object.entries(newValues).forEach(([key, value]) => {
-        if (value === undefined || value === null || value === '') {
+        if (value === undefined || value === null || value === '' || value === 'all') {
           params.delete(key);
         } else {
           params.set(key, String(value));

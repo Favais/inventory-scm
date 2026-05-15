@@ -72,10 +72,8 @@ export class ProductsService {
   }
   //    Create product
   async create(createProductDto: CreateProductDto, userId: string) {
-    // Generate SKU if not provided
     const sku = createProductDto.sku || (await this.generateSKU());
 
-    // Check SKU uniqueness
     const existingSku = await this.prisma.product.findUnique({
       where: { sku },
     });
@@ -84,7 +82,6 @@ export class ProductsService {
       throw new ConflictException('Product with this SKU already exists');
     }
 
-    // Check barcode uniqueness if provided
     if (createProductDto.barcode) {
       const existingBarcode = await this.prisma.product.findUnique({
         where: { barcode: createProductDto.barcode },
@@ -95,12 +92,10 @@ export class ProductsService {
       }
     }
 
-    // resolve category
     const categoryId = await this.resolveCategoryId(
       createProductDto.categoryId,
     );
 
-    // Create product
     const product = await this.prisma.product.create({
       data: {
         ...createProductDto,
@@ -144,6 +139,13 @@ export class ProductsService {
     }
     if (searchDto.categoryId) {
       where.categoryId = searchDto.categoryId;
+    }
+
+    if (searchDto.price) {
+      where.unitPrice = {
+        gte: searchDto.price[0],
+        lte: searchDto.price[1],
+      };
     }
 
     if (searchDto.isActive !== undefined) {

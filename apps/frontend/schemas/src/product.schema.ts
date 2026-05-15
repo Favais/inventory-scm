@@ -20,7 +20,8 @@ export const productSchema = z.object({
     .string()
     .min(2, 'SKU is required')
     .regex(/^[A-Z0-9-]+$/, 'SKU must be uppercase letters, numbers, hyphens')
-    .optional(),
+    .optional()
+    .or(z.literal('')),
 
   barcode: z
     .string()

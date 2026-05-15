@@ -1,3 +1,4 @@
+import { Transform, Type } from 'class-transformer';
 import {
   IsString,
   IsOptional,
@@ -25,6 +26,7 @@ export enum UnitOfMeasure {
 
 export class CreateProductDto {
   @IsString()
+  @Transform(({ value }) => (value === '' ? undefined : value))
   @IsOptional()
   @Matches(/^[A-Z0-9-]+$/, {
     message: 'SKU must contain only uppercase letters, numbers, and hyphens',
@@ -136,9 +138,11 @@ export class SearchProductsDto {
 
   @IsBoolean()
   @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
   isActive?: boolean;
 
   @IsNumber()
+  @Type(() => Number)
   @IsOptional()
   @Min(1)
   page?: number;
@@ -147,4 +151,14 @@ export class SearchProductsDto {
   @IsOptional()
   @Min(1)
   limit?: number;
+
+  @IsNumber({}, { each: true })
+  @IsOptional()
+  @Transform(({ value }: { value: string | number[] }) => {
+    if (typeof value === 'string') {
+      return value.split(',').map(Number);
+    }
+    return value;
+  })
+  price?: number[];
 }
