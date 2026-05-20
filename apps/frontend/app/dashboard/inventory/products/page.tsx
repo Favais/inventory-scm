@@ -201,12 +201,6 @@ const productFilters = [
     type: "numberRange",
     option: [0, 1000000],
   },
-  // {
-  //   id: 'stock',
-  //   label: 'Stock Status',
-  //   type: 'select',
-  //   options: ['All', 'In Stock', 'Low Stock', 'Out of Stock'],
-  // },
   {
     id: "isActive",
     label: "Active Status",

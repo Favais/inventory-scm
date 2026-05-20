@@ -99,10 +99,10 @@ const Filter = ({
                             <SelectItem value="all">All</SelectItem>
                             {filter.options?.map((option) => (
                               <SelectItem
-                                key={option.value}
-                                value={option.value}
+                                key={option.value ? option.value : option}
+                                value={option.value ? option.value : option}
                               >
-                                {option.label}
+                                {option.label ? option.label : option}
                               </SelectItem>
                             ))}
                           </SelectGroup>
@@ -192,7 +192,7 @@ const Filter = ({
                         }))
                       }
                     />
-                    <div className="flex items-center gap-2 mt-2">
+                    <div className="flex items-center gap-4 mt-2">
                       <Input
                         id="amount-range"
                         placeholder="Min"
@@ -205,7 +205,7 @@ const Filter = ({
                           }))
                         }
                       />
-                      <span className="-mx-2 text-sm">to</span>
+                      <span className="-mx-2 text-sm">-</span>
                       <Input
                         placeholder="Max"
                         type="number"
