@@ -1,12 +1,12 @@
-"use client";
-import AddProduct from "@/components/dashboard/products/AddProduct";
-import Search from "@/components/dashboard/Search";
-import { Productscolumns, Product } from "@/components/tables/columns";
-import DataTable from "@/components/tables/DataTable";
-import Filter from "@/components/tables/Filter";
-import { useProductFilters } from "@/hooks/useProductFilters";
-import useProducts from "@/hooks/useProducts";
-import buildSearchParams from "@/lib/utils/buildSearchParams";
+'use client';
+import AddProduct from '@/components/dashboard/products/AddProduct';
+import Search from '@/components/dashboard/Search';
+import { Productscolumns, Product } from '@/components/tables/columns';
+import DataTable from '@/components/tables/DataTable';
+import Filter from '@/components/tables/Filter';
+import { useProductFilters } from '@/hooks/useProductFilters';
+import useProducts from '@/hooks/useProducts';
+import buildSearchParams from '@/lib/utils/buildSearchParams';
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -14,9 +14,9 @@ import {
   getSortedRowModel,
   SortingState,
   useReactTable,
-} from "@tanstack/react-table";
-import { useSearchParams } from "next/navigation";
-import React, { useMemo, useState } from "react";
+} from '@tanstack/react-table';
+import { useSearchParams } from 'next/navigation';
+import React, { useMemo, useState } from 'react';
 
 // export const products: Product[] = [
 //   {
@@ -137,87 +137,86 @@ import React, { useMemo, useState } from "react";
 
 const productFilters = [
   {
-    id: "categoryId",
-    label: "Category",
-    type: "select",
+    id: 'categoryId',
+    label: 'Category',
+    type: 'select',
     options: [
       {
-        label: "Business & Finance",
-        value: "0857b0bb-7e2a-495f-832e-0d7d785f018a",
+        label: 'Business & Finance',
+        value: '0857b0bb-7e2a-495f-832e-0d7d785f018a',
       },
       {
-        label: "Self-Help & Personal Development",
-        value: "0c8c1ebc-2fc1-4082-bb4a-90ef30bcbdbd",
+        label: 'Self-Help & Personal Development',
+        value: '0c8c1ebc-2fc1-4082-bb4a-90ef30bcbdbd',
       },
       {
-        label: "Science & Technology",
-        value: "24b89afe-fac1-4d84-bb92-9b008cb806b8",
+        label: 'Science & Technology',
+        value: '24b89afe-fac1-4d84-bb92-9b008cb806b8',
       },
       {
-        label: "Laptops",
-        value: "3373e4a1-033c-47f3-b379-5e5f7fe88704",
+        label: 'Laptops',
+        value: '3373e4a1-033c-47f3-b379-5e5f7fe88704',
       },
       {
-        label: "Children & Kids",
-        value: "3851bb4a-3355-4038-9a4c-30b6cfe61d78",
+        label: 'Children & Kids',
+        value: '3851bb4a-3355-4038-9a4c-30b6cfe61d78',
       },
       {
-        label: "Non-Fiction",
-        value: "41392a37-b633-49bb-917c-5d63688eab82",
+        label: 'Non-Fiction',
+        value: '41392a37-b633-49bb-917c-5d63688eab82',
       },
       {
-        label: "Politics & Government",
-        value: "62027733-7f9a-48b7-9482-d006d01d231f",
+        label: 'Politics & Government',
+        value: '62027733-7f9a-48b7-9482-d006d01d231f',
       },
       {
-        label: "History",
-        value: "a1c30625-1de8-4cdf-96cb-9ffbe1456fba",
+        label: 'History',
+        value: 'a1c30625-1de8-4cdf-96cb-9ffbe1456fba',
       },
       {
-        label: "Academic & Textbooks",
-        value: "aee93029-c19a-43e3-bf95-f727b59f7979",
+        label: 'Academic & Textbooks',
+        value: 'aee93029-c19a-43e3-bf95-f727b59f7979',
       },
       {
-        label: "Religion & Spirituality",
-        value: "b56b33e8-e805-45c4-8d2c-7260dcdb0b87",
+        label: 'Religion & Spirituality',
+        value: 'b56b33e8-e805-45c4-8d2c-7260dcdb0b87',
       },
       {
-        label: "Fiction",
-        value: "ba73b52c-7a23-4447-8ffd-b713d4d5e683",
+        label: 'Fiction',
+        value: 'ba73b52c-7a23-4447-8ffd-b713d4d5e683',
       },
       {
-        label: "Comics & Graphic Novels",
-        value: "ca8452fa-6c28-40ef-8a10-4362282efe95",
+        label: 'Comics & Graphic Novels',
+        value: 'ca8452fa-6c28-40ef-8a10-4362282efe95',
       },
       {
-        label: "Stationery",
-        value: "cae45284-5dfb-44af-88a8-cee7e5a8ea05",
+        label: 'Stationery',
+        value: 'cae45284-5dfb-44af-88a8-cee7e5a8ea05',
       },
     ],
   },
   {
-    id: "price",
-    label: "Price",
-    type: "numberRange",
+    id: 'price',
+    label: 'Price',
+    type: 'numberRange',
     option: [0, 1000000],
   },
   {
-    id: "isActive",
-    label: "Active Status",
-    type: "switch",
+    id: 'isActive',
+    label: 'Active Status',
+    type: 'switch',
   },
 ];
 const Products = () => {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const searchParams = useSearchParams();
   const { search, setSearch, updateFilters, filters } = useProductFilters();
-  const [globalFilter, setGlobalFilter] = useState("");
+  const [globalFilter, setGlobalFilter] = useState('');
   const { data, isLoading, isError } = useProducts(searchParams.toString());
   const products = useMemo(() => data?.products ?? [], [data]);
   const columns = useMemo(() => {
     return Productscolumns;
   }, []);
-  console.log(searchParams.toString());
 
   const productTable = useReactTable({
     columns,
@@ -235,12 +234,12 @@ const Products = () => {
     },
   });
   return (
-    <div className="flex flex-col h-full min-h-0 p-2 ">
-      <div className="flex justify-between items-center p-2">
-        <h1 className="text-2xl">Products</h1>
-        <div className="flex gap-2">
+    <div className='flex flex-col h-full min-h-0 p-2 '>
+      <div className='flex justify-between items-center p-2'>
+        <h1 className='text-2xl'>Products</h1>
+        <div className='flex gap-2'>
           <Search
-            placeholder="Search products"
+            placeholder='Search products'
             search={search}
             setSearch={setSearch}
           />
@@ -248,7 +247,7 @@ const Products = () => {
           <AddProduct />
         </div>
       </div>
-      <div className="bg-white p-2 rounded-2xl min-h-0 overflow-hidden">
+      <div className='bg-white p-2 rounded-2xl min-h-0 overflow-hidden'>
         <DataTable
           table={productTable}
           columns={columns}

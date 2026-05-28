@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
+import { useCategories } from '@/hooks/useCategories';
 import { useCreateProduct } from '@/hooks/useCreateProduct';
 import { cn } from '@/lib/utils';
 import { ProductFormValues, productSchema, unitOfMeasureEnum } from '@/schemas';
@@ -31,63 +32,12 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-export const categoryOptions = [
-  {
-    categoryId: '0857b0bb-7e2a-495f-832e-0d7d785f018a',
-    label: 'Business & Finance',
-  },
-  {
-    categoryId: '0c8c1ebc-2fc1-4082-bb4a-90ef30bcbdbd',
-    label: 'Self-Help & Personal Development',
-  },
-  {
-    categoryId: '24b89afe-fac1-4d84-bb92-9b008cb806b8',
-    label: 'Science & Technology',
-  },
-  {
-    categoryId: '3373e4a1-033c-47f3-b379-5e5f7fe88704',
-    label: 'Laptops',
-  },
-  {
-    categoryId: '3851bb4a-3355-4038-9a4c-30b6cfe61d78',
-    label: 'Children & Kids',
-  },
-  {
-    categoryId: '41392a37-b633-49bb-917c-5d63688eab82',
-    label: 'Non-Fiction',
-  },
-  {
-    categoryId: '62027733-7f9a-48b7-9482-d006d01d231f',
-    label: 'Politics & Government',
-  },
-  {
-    categoryId: 'a1c30625-1de8-4cdf-96cb-9ffbe1456fba',
-    label: 'History',
-  },
-  {
-    categoryId: 'aee93029-c19a-43e3-bf95-f727b59f7979',
-    label: 'Academic & Textbooks',
-  },
-  {
-    categoryId: 'b56b33e8-e805-45c4-8d2c-7260dcdb0b87',
-    label: 'Religion & Spirituality',
-  },
-  {
-    categoryId: 'ba73b52c-7a23-4447-8ffd-b713d4d5e683',
-    label: 'Fiction',
-  },
-  {
-    categoryId: 'ca8452fa-6c28-40ef-8a10-4362282efe95',
-    label: 'Comics & Graphic Novels',
-  },
-  {
-    categoryId: 'cae45284-5dfb-44af-88a8-cee7e5a8ea05',
-    label: 'Stationery',
-  },
-];
+
 
 const AddProduct = () => {
   const [open, setOpen] = useState(false);
+
+  const { data: categories}  = useCategories();
 
   const { mutateAsync, isPending } = useCreateProduct();
   const {
@@ -124,7 +74,7 @@ const AddProduct = () => {
       reset();
       setOpen(false);
     } catch (error) {
-      console.error('Error creating product:', error);
+      console.error('Error creating product:', error.response?.data);
       toast.error('Failed to create product. Please try again.');
     }
   };
@@ -144,7 +94,6 @@ const AddProduct = () => {
             </DialogHeader>
             <FieldGroup>
               <div className='grid grid-cols-[2fr_1fr_1fr] gap-2'>
-                {/* Two-column layout for better organization */}
                 <Field>
                   <FieldLabel htmlFor='product-name'>Product Name</FieldLabel>
                   <Input
@@ -214,12 +163,9 @@ const AddProduct = () => {
                           <SelectValue placeholder='Select category' />
                         </SelectTrigger>
                         <SelectContent>
-                          {categoryOptions.map((option) => (
-                            <SelectItem
-                              key={option.categoryId}
-                              value={option.categoryId}
-                            >
-                              {option.label}
+                          {categories?.map((category) => (
+                            <SelectItem key={category.id} value={category.id}>
+                              {category.name}
                             </SelectItem>
                           ))}
                         </SelectContent>
