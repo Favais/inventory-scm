@@ -326,7 +326,9 @@ const EditProduct = ({ product }: EditProductProps) => {
                   Cancel
                 </Button>
               </DialogClose>
-              <Button type='submit'>{'Save Changes'}</Button>
+              <Button type='submit'>
+                {isPending ? <SpinLoader /> : 'Save Changes'}
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>

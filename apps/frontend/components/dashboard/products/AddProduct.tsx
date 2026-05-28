@@ -32,12 +32,10 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-
-
 const AddProduct = () => {
   const [open, setOpen] = useState(false);
 
-  const { data: categories}  = useCategories();
+  const { data: categories } = useCategories();
 
   const { mutateAsync, isPending } = useCreateProduct();
   const {
@@ -66,8 +64,6 @@ const AddProduct = () => {
 
   const onSubmit = async (data: ProductFormValues) => {
     try {
-      console.log(data);
-
       await mutateAsync(data);
       toast.success('Product Created Successfully');
 

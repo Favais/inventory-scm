@@ -1,7 +1,7 @@
 'use client';
 import AddProduct from '@/components/dashboard/products/AddProduct';
 import Search from '@/components/dashboard/Search';
-import { Productscolumns, Product } from '@/components/tables/columns';
+import { ProductsColumns, Product } from '@/components/tables/columns';
 import DataTable from '@/components/tables/DataTable';
 import Filter from '@/components/tables/Filter';
 import { useProductFilters } from '@/hooks/useProductFilters';
@@ -207,7 +207,7 @@ const productFilters = [
     type: 'switch',
   },
 ];
-const Products = () => {
+const ProductsPage = () => {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const searchParams = useSearchParams();
   const { search, setSearch, updateFilters, filters } = useProductFilters();
@@ -215,7 +215,7 @@ const Products = () => {
   const { data, isLoading, isError } = useProducts(searchParams.toString());
   const products = useMemo(() => data?.products ?? [], [data]);
   const columns = useMemo(() => {
-    return Productscolumns;
+    return ProductsColumns;
   }, []);
 
   const productTable = useReactTable({
@@ -258,4 +258,4 @@ const Products = () => {
   );
 };
 
-export default Products;
+export default ProductsPage;

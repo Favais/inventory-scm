@@ -163,7 +163,7 @@ export const RecentActivityColumn: ColumnDef<RecentActivity>[] = [
   },
 ];
 
-export const Productscolumns: ColumnDef<Product>[] = [
+export const ProductsColumns: ColumnDef<Product>[] = [
   {
     accessorKey: 'image',
     header: 'Image',
@@ -211,9 +211,11 @@ export const Productscolumns: ColumnDef<Product>[] = [
     accessorKey: 'category',
     header: 'Category',
     cell: ({ row }) => {
-      const category = row.getValue('category') as string;
+      const category = row.getValue('category');
       return (
-        <Badge className={getCategoryColor(category)}>{category.name}</Badge>
+        <Badge className={getCategoryColor(category.name)}>
+          {category.name}
+        </Badge>
       );
     },
     filterFn: 'equalsString',
@@ -254,7 +256,7 @@ export const Productscolumns: ColumnDef<Product>[] = [
         <div className='flex items-center gap-2'>
           <ProductDetails product={product} />
           <EditProduct product={product} />
-          <DeleteProduct product={product} />
+          <DeleteProduct productId={product.id} />
         </div>
       );
     },

@@ -28,11 +28,11 @@ export const navItems = [
       },
       {
         label: 'Categories',
-        href: '/inventory/categories',
+        href: '/dashboard/inventory/categories',
       },
       {
         label: ' Stock Levels',
-        href: '/inventory/stock-levels',
+        href: '/dashboard/inventory/stock-levels',
       },
     ],
   },
