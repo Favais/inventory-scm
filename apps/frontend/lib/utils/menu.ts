@@ -20,7 +20,7 @@ export const navItems = [
   {
     label: 'Inventory',
     icon: Box,
-    href: '/inventory',
+    href: '/dashboard/inventory',
     subItems: [
       {
         label: 'Products',

@@ -57,10 +57,10 @@ const AddCategory = () => {
   };
 
   return (
-    <div>
+    <div className=''>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Card className='flex items-center justify-center bg-transparent/10 border-dashed border-2 border-muted text-muted-foreground cursor-pointer'>
+          <Card className='flex items-center justify-center bg-transparent/10 border-dashed border-2 border-muted text-muted-foreground cursor-pointer h-full'>
             <Plus />
             <span>Add Category</span>
           </Card>
@@ -100,7 +100,10 @@ const AddCategory = () => {
                   name='parentId'
                   control={control}
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select
+                      value={field.value ?? ''}
+                      onValueChange={field.onChange}
+                    >
                       <SelectTrigger id='category-parent' className='w-full'>
                         <SelectValue placeholder='Select parent category' />
                       </SelectTrigger>

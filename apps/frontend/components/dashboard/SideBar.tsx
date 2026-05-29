@@ -19,6 +19,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
+  SidebarMenuSubButton,
   useSidebar,
 } from '../ui/sidebar';
 import { useAppSelector } from '@/lib/redux/hooks';
@@ -41,7 +42,7 @@ const SideBar = () => {
   const isRouteActive = (pathname: string, href: string, exact = false) => {
     if (exact) return pathname === href;
 
-    return pathname === href || pathname.startsWith(href + '/.');
+    return pathname === href;
   };
 
   const isParentActive = (
@@ -131,19 +132,23 @@ const SideBar = () => {
                 return (
                   <Collapsible key={item.label}>
                     <SidebarMenuItem className='cursor-pointer'>
-                      <CollapsibleTrigger className='group' asChild>
-                        <SidebarMenuButton
-                          className={cn(
-                            ` hover:bg-accent-foreground/10 w-full ${isActive && 'bg-accent'}`,
-                          )}
-                        >
+                      <SidebarMenuButton
+                        className={cn(
+                          `flex items-center justify-between w-full ${isActive && 'bg-accent'}`,
+                        )}
+                      >
+                        <Link href={item.href} className='flex'>
                           {Icon && <Icon className='mr-2' />}
                           {item.label}
-                          {item.subItems && (
-                            <ChevronDown className='ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180' />
-                          )}
-                        </SidebarMenuButton>
-                      </CollapsibleTrigger>
+                        </Link>
+                        <CollapsibleTrigger className='group' asChild>
+                          <SidebarMenuSubButton>
+                            {item.subItems && (
+                              <ChevronDown className='ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180' />
+                            )}
+                          </SidebarMenuSubButton>
+                        </CollapsibleTrigger>
+                      </SidebarMenuButton>
                       <CollapsibleContent>
                         <SidebarMenuSub>
                           {item.subItems?.map((subItem) => {

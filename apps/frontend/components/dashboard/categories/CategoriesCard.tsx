@@ -4,7 +4,7 @@ import { getCategoryColor } from '@/lib/utils/categoryColors';
 
 const CategoriesCard = ({ category }) => {
   return (
-    <Card className='relative overflow-hidden bg-white text-black rounded-b-none'>
+    <Card className='relative overflow-hidden bg-white text-black rounded-b-none h-full'>
       <CardHeader>
         <CardTitle>{category.name}</CardTitle>
       </CardHeader>
