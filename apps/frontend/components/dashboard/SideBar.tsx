@@ -1,5 +1,5 @@
 'use client';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, LogOut } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import {
   DropdownMenu,
@@ -33,9 +33,12 @@ import {
 } from '../ui/collapsible';
 import { navItems, otherNavItems } from '@/lib/utils/menu';
 import { cn } from '@/lib/utils';
+import { Button } from '../ui/button';
+import useLogout from '@/hooks/useLogout';
 
 const SideBar = () => {
   const { user } = useAppSelector((state) => state.auth);
+  const { logout, error } = useLogout();
   const { open, state } = useSidebar();
   const pathname = usePathname();
 
@@ -201,7 +204,16 @@ const SideBar = () => {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>Footer Content</SidebarFooter>
+      <SidebarFooter className='mb-10'>
+        <Button
+          className='flex gap-3'
+          variant={'destructive'}
+          onClick={() => logout()}
+        >
+          <LogOut />
+          {open && <span>Logout</span>}
+        </Button>
+      </SidebarFooter>
     </Sidebar>
   );
 };

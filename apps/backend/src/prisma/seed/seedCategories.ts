@@ -1,4 +1,4 @@
-import { PrismaService } from 'prisma/prisma.service.js';
+import { PrismaService } from '../prisma.service.js';
 
 export const seedCategory = async (prisma: PrismaService) => {
   const categories = [

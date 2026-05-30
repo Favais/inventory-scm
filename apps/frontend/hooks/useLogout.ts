@@ -4,7 +4,6 @@ import { useAppDispatch } from '@/lib/redux/hooks';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { set } from 'zod';
 
 const useLogout = () => {
   const router = useRouter();

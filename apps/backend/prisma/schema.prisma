@@ -147,6 +147,7 @@ model Inventory {
   warehouseId      String    @map("warehouse_id")
   quantityOnHand   Int       @map("quantity_on_hand")
   quantityReserved Int       @default(0) @map("quantity_reserved")
+  status           InventoryStatus
   lastCounted      DateTime? @map("last_counted")
   binLocation      String?   @map("bin_location")
   createdAt        DateTime  @default(now()) @map("created_at")
@@ -157,6 +158,13 @@ model Inventory {
 
   @@unique([productId, warehouseId])
   @@map("inventory")
+}
+
+enum InventoryStatus {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+  BACKORDERED
 }
 
 model StockTransaction {

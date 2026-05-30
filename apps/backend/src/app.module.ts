@@ -11,6 +11,7 @@ import { UserModule } from './user/user.module.js';
 import { EmailModule } from './email/email.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { RolesGuard } from './auth/guards/roles.guard.js';
+import { InventoryModule } from './inventory/inventory.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { RolesGuard } from './auth/guards/roles.guard.js';
     UserModule,
     EmailModule,
     ProductsModule,
+    InventoryModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,6 +1,6 @@
 import { UserRole } from '@prisma/client';
-import { PrismaService } from 'prisma/prisma.service.js';
 import * as bcrypt from 'bcrypt';
+import { PrismaService } from '../prisma.service.js';
 
 export const seedUser = async (prisma: PrismaService) => {
   // Create default admin user

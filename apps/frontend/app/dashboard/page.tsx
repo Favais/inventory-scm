@@ -9,11 +9,6 @@ import PageLoader from '@/components/Loader';
 import SpinLoader from '@/components/SpinLoader';
 import { Button } from '@/components/ui/button';
 import useLogout from '@/hooks/useLogout';
-import api from '@/lib/api';
-import {
-  loadUserThunk,
-  logoutThunk,
-} from '@/lib/redux/features/auth/authThunks';
 import { useAppDispatch, useAppSelector } from '@/lib/redux/hooks';
 import { RootState } from '@/lib/redux/store';
 import { useRouter } from 'next/navigation';
