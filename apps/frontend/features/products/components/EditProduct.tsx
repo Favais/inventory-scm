@@ -29,8 +29,8 @@ import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { useUpdateProduct } from '@/hooks/useUpdateProduct';
-import { useCategories } from '@/hooks/useCategories';
+import { useUpdateProduct } from '@/features/products/hooks/useUpdateProduct';
+import { useCategories } from '@/features/categories/hooks/useCategories';
 
 export type Product = {
   id: string;

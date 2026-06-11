@@ -1,3 +1,4 @@
+import { useInventoryStats } from '@/features/inventory/hooks/useInventoryStats';
 import React from 'react';
 import {
   Cell,

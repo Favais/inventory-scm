@@ -21,14 +21,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useCategories } from '@/hooks/useCategories';
+import { useCategories } from '@/features/categories/hooks/useCategories';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   CategoryFormValues,
   categorySchema,
 } from '@/schemas/src/category.schema';
 import { toast } from 'sonner';
-import { useCreateCategory } from '@/hooks/useCreateCategory';
+import { useCreateCategory } from '@/features/categories/hooks/useCreateCategory';
 import { Button } from '@/components/ui/button';
 import SpinLoader from '@/components/SpinLoader';
 

@@ -4,9 +4,9 @@ import { ArrowUpDown, Eye, Package, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
-import ProductDetails from '../dashboard/products/ViewProduct';
-import EditProduct from '../dashboard/products/EditProduct';
-import DeleteProduct from '../dashboard/products/DeleteProduct';
+import ProductDetails from '../../features/products/components/ViewProduct';
+import EditProduct from '../../features/products/components/EditProduct';
+import DeleteProduct from '../../features/products/components/DeleteProduct';
 
 export type RecentActivity = {
   date: string;

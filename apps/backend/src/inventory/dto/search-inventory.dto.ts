@@ -1,5 +1,6 @@
+import { InventoryStatus } from '@prisma/client';
 import {
-  IsBooleanString,
+  IsEnum,
   IsIn,
   IsNumberString,
   IsOptional,
@@ -29,8 +30,8 @@ export class SearchInventoryDto {
   warehouseId?: string;
 
   @IsOptional()
-  @IsBooleanString()
-  lowStock?: string;
+  @IsEnum(InventoryStatus as object)
+  status?: InventoryStatus;
 
   @IsOptional()
   @IsIn(['createdAt', 'updatedAt', 'quantityOnHand', 'quantityReserved'])

@@ -8,6 +8,7 @@ import StockMvChart from '@/components/dashboard/StockMvChart';
 import PageLoader from '@/components/Loader';
 import SpinLoader from '@/components/SpinLoader';
 import { Button } from '@/components/ui/button';
+import { useInventoryStats } from '@/features/inventory/hooks/useInventoryStats';
 import useLogout from '@/hooks/useLogout';
 import { useAppDispatch, useAppSelector } from '@/lib/redux/hooks';
 import { RootState } from '@/lib/redux/store';
@@ -17,8 +18,8 @@ import { useEffect } from 'react';
 const DashboardPage = () => {
   const { logout, loading, error } = useLogout();
   const authState = useAppSelector((state: RootState) => state.auth);
-  const router = useRouter();
-  const dispatch = useAppDispatch();
+  const { data: inventoryStats, isLoading } = useInventoryStats();
+
   // useEffect(() => {
   //   if (!authState.user || !authState.isAuthenticated) {
   //     router.push('/login');
@@ -38,7 +39,7 @@ const DashboardPage = () => {
   }
   return (
     <div className='h-full p-2 space-y-4 overflow-y-auto'>
-      <StatCards />
+      <StatCards inventoryStats={inventoryStats} />
       <div className='grid grid-cols-[2fr_2fr_1fr] gap-3'>
         <StockMvChart />
         <CategoryDistribution />

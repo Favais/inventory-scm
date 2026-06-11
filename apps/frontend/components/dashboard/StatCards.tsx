@@ -14,7 +14,7 @@ interface StatCardProps {
   onClick?: () => void;
 }
 
-const StatCard = ({
+export const StatCard = ({
   title,
   value,
   icon: Icon,
@@ -33,7 +33,7 @@ const StatCard = ({
 
   return (
     <div
-      className={`bg-white rounded-lg shadow p-3 ${onClick ? 'cursor-pointer hover:shadow-lg transition-shadow' : ''}`}
+      className={`relative bg-white rounded-lg shadow p-3 ${onClick ? 'cursor-pointer hover:shadow-lg transition-shadow' : ''}`}
       onClick={onClick}
     >
       <div className='flex gap-4 justify-between'>
@@ -43,7 +43,7 @@ const StatCard = ({
           </p>
           <p className='mt-2 text-3xl font-bold text-gray-900'>{value}</p>
         </div>
-        <div className='flex w-full items-end justify-end'>
+        <div className='flex w-full items-end justify-end z-10'>
           {trend && (
             <div
               className={`mt-2 text-sm flex flex-col text-right justify-between ${trend.isPositive ? 'text-green-600' : 'text-red-600'}`}
@@ -55,27 +55,29 @@ const StatCard = ({
             </div>
           )}
         </div>
-        {/* <div className={`p-3 rounded-full ${colorClasses[color]}`}>
-          <Icon className='w-8 h-8' />
-        </div> */}
+        <div
+          className={`absolute right-5 top-4 z-0 p-3 opacity-15 rounded-full ${colorClasses[color]}`}
+        >
+          <Icon className='w-10 h-10' />
+        </div>
       </div>
     </div>
   );
 };
 
-export const StatCards = () => {
+export const StatCards = ({ inventoryStats }: { inventoryStats: any }) => {
   return (
     <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3'>
-      {mockStatCards.map((mockstat, idx) => {
+      {inventoryStats?.map((stat: any, idx: number) => {
         return (
           <StatCard
             key={idx}
-            title={mockstat.title}
-            value={mockstat.value}
-            trend={mockstat.trend}
-            color={mockstat.color}
-            icon={mockstat.icon}
-            onClick={mockstat.onClick}
+            title={stat.title}
+            value={stat.value}
+            trend={stat.trend}
+            color={stat.color}
+            icon={stat.icon}
+            onClick={stat.onClick}
           />
         );
       })}

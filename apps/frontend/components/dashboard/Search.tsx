@@ -4,7 +4,7 @@ import { SearchIcon } from 'lucide-react';
 import { Input } from '../ui/input';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { useProductFilters } from '@/hooks/useProductFilters';
+import { useProductFilters } from '@/features/products/hooks/useProductFilters';
 import { useSearchParams } from 'next/navigation';
 
 const Search = ({

@@ -34,6 +34,10 @@ export class InventoryService {
     const inventory = await this.prisma.inventory.create({
       data: {
         ...createInventoryDto,
+        status: this.calculateStockStatus(
+          createInventoryDto.quantityOnHand,
+          product.reorderPoint ?? 5,
+        ),
       },
       include: {
         product: true,
@@ -43,7 +47,7 @@ export class InventoryService {
     return inventory;
   }
 
-  findAll(searchDto: SearchInventoryDto) {
+  async findAll(searchDto: SearchInventoryDto) {
     const page = parseInt(searchDto.page ?? '1') || 1;
     const limit = parseInt(searchDto.limit ?? '10') || 10;
     const skip = (page - 1) * limit;
@@ -75,30 +79,165 @@ export class InventoryService {
     if (searchDto.warehouseId) {
       where.warehouseId = searchDto.warehouseId;
     }
-    if (searchDto.lowStock) {
-      where.status = 'LOW_STOCK';
+    if (searchDto.status) {
+      where.status = searchDto.status;
     }
 
-    return this.prisma.inventory.findMany({
-      where,
-      skip,
-      take: limit,
+    const outOfStocksCount = await this.prisma.inventory.count({
+      where: {
+        status: 'OUT_OF_STOCK',
+      },
+    });
+
+    const [inventory, total] = await Promise.all([
+      this.prisma.inventory.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          product: true,
+          warehouse: true,
+        },
+      }),
+      this.prisma.inventory.count({ where }),
+    ]);
+    return { inventory, total, outOfStocksCount, page, limit };
+  }
+
+  async findOne(id: string) {
+    const inventory = await this.prisma.inventory.findUnique({
+      where: { id },
       include: {
         product: true,
         warehouse: true,
+        updatedBy: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
       },
+    });
+
+    if (!inventory) {
+      throw new NotFoundException('Inventory not found');
+    }
+    return inventory;
+  }
+
+  async update(
+    id: string,
+    updateInventoryDto: UpdateInventoryDto,
+    userId: string,
+  ) {
+    const inventory = await this.prisma.inventory.findUnique({
+      where: { id },
+      include: {
+        product: true,
+      },
+    });
+
+    if (!inventory) {
+      throw new NotFoundException('Inventory not found');
+    }
+
+    const quantityOnHand =
+      updateInventoryDto.quantityOnHand ?? inventory.quantityOnHand;
+    const reorderThreshold = inventory.product.reorderPoint ?? 5;
+
+    const status = this.calculateStockStatus(quantityOnHand, reorderThreshold);
+
+    const updatedInventory = await this.prisma.inventory.update({
+      where: { id },
+      data: { ...updateInventoryDto, status, updatedById: userId },
+    });
+    return updatedInventory;
+  }
+
+  async remove(id: string) {
+    const inventory = await this.prisma.inventory.findUnique({
+      where: { id },
+    });
+
+    if (!inventory) {
+      throw new NotFoundException('Inventory not found');
+    }
+
+    if (inventory.quantityOnHand > 0) {
+      throw new NotFoundException(
+        'Cannot delete inventory with quantity on hand greater than zero',
+      );
+    }
+
+    return await this.prisma.inventory.delete({
+      where: { id },
     });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} inventory`;
+  async getInventoryStats() {
+    const total = await this.prisma.inventory.count();
+    const outOfStocksCount = await this.prisma.inventory.count({
+      where: {
+        status: 'OUT_OF_STOCK',
+      },
+    });
+    const topCategories = await this.getTopCategoriesByStock();
+
+    return { total, outOfStocksCount, topCategories };
   }
 
-  update(id: number, updateInventoryDto: UpdateInventoryDto) {
-    return `This action updates a #${id} inventory`;
+  private calculateStockStatus(
+    quantityOnHand: number,
+    reorderThreshold: number,
+  ): 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK' {
+    if (quantityOnHand <= 0) {
+      return 'OUT_OF_STOCK';
+    }
+
+    if (quantityOnHand <= reorderThreshold) {
+      return 'LOW_STOCK';
+    }
+
+    return 'IN_STOCK';
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} inventory`;
+  async getTopCategoriesByStock() {
+    const result = await this.prisma.inventory.groupBy({
+      by: ['categoryId'],
+      _sum: {
+        quantityOnHand: true,
+      },
+      orderBy: {
+        _sum: {
+          quantityOnHand: 'desc',
+        },
+      },
+      take: 5,
+    });
+    if (!result || result.length === 0) {
+      return [];
+    }
+
+    const categoryIds = result
+      .map((item) => item.categoryId)
+      .filter((id): id is string => id !== null && id !== undefined);
+
+    const categories = await this.prisma.category.findMany({
+      where: {
+        id: { in: categoryIds },
+      },
+    });
+
+    const categoryMap = new Map(categories.map((cat) => [cat.id, cat.name]));
+
+    return result.map((item) => ({
+      categoryId: item.categoryId,
+      categoryName: item.categoryId
+        ? categoryMap.get(item.categoryId)
+        : 'Unknown',
+      totalStock: item._sum.quantityOnHand,
+    }));
   }
 }

@@ -22,8 +22,8 @@ import {
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
-import { useCategories } from '@/hooks/useCategories';
-import { useCreateProduct } from '@/hooks/useCreateProduct';
+import { useCategories } from '@/features/categories/hooks/useCategories';
+import { useCreateProduct } from '@/features/products/hooks/useCreateProduct';
 import { cn } from '@/lib/utils';
 import { ProductFormValues, productSchema, unitOfMeasureEnum } from '@/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';

@@ -25,7 +25,6 @@ import {
 import { useAppSelector } from '@/lib/redux/hooks';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import SidebarHeaderSkeleton from './SidebarHeaderSkeleton';
 import {
   Collapsible,
   CollapsibleContent,
@@ -35,6 +34,7 @@ import { navItems, otherNavItems } from '@/lib/utils/menu';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import useLogout from '@/hooks/useLogout';
+import SidebarHeaderSkeleton from '../dashboard/SidebarHeaderSkeleton';
 
 const SideBar = () => {
   const { user } = useAppSelector((state) => state.auth);

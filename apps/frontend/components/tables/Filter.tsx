@@ -1,6 +1,6 @@
-"use client";
-import { CalendarIcon, ChevronDown, FilterIcon } from "lucide-react";
-import { Button } from "../ui/button";
+'use client';
+import { CalendarIcon, ChevronDown, FilterIcon } from 'lucide-react';
+import { Button } from '../ui/button';
 import {
   Select,
   SelectContent,
@@ -9,35 +9,38 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from '../ui/select';
 import {
   Popover,
   PopoverContent,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from "../ui/popover";
-import { Input } from "../ui/input";
-import { Separator } from "../ui/separator";
-import { useEffect, useState } from "react";
-import { type DateRange } from "react-day-picker";
-import { addDays, format } from "date-fns";
-import { Field, FieldLabel } from "../ui/field";
-import { Calendar } from "../ui/calendar";
-import { FilterConfig } from "@/types/filter.types";
-import { Slider } from "../ui/slider";
-import { ProductFilters, useProductFilters } from "@/hooks/useProductFilters";
-import { Switch } from "../ui/switch";
+} from '../ui/popover';
+import { Input } from '../ui/input';
+import { Separator } from '../ui/separator';
+import { useEffect, useState } from 'react';
+import { type DateRange } from 'react-day-picker';
+import { addDays, format } from 'date-fns';
+import { Field, FieldLabel } from '../ui/field';
+import { Calendar } from '../ui/calendar';
+import { FilterConfig } from '@/types/filter.types';
+import { Slider } from '../ui/slider';
+import {
+  ProductFilters,
+  useProductFilters,
+} from '@/features/products/hooks/useProductFilters';
+import { Switch } from '../ui/switch';
 
 export const ORDER_STATUS = [
-  "All",
-  "Pending",
-  "Processing",
-  "Completed",
-  "Cancelled",
+  'All',
+  'Pending',
+  'Processing',
+  'Completed',
+  'Cancelled',
 ] as const;
 
-export const PAYMENT_STATUS = ["All", "Paid", "Pending", "Partial"] as const;
+export const PAYMENT_STATUS = ['All', 'Paid', 'Pending', 'Partial'] as const;
 
 const Filter = ({
   table,
@@ -58,29 +61,29 @@ const Filter = ({
       <Popover>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
-            className="rounded-sm border-none shadow-none"
+            variant='outline'
+            className='rounded-sm border-none shadow-none'
           >
-            <FilterIcon size="20" />
+            <FilterIcon size='20' />
             Filter
             <ChevronDown />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="gap-2">
+        <PopoverContent className='gap-2'>
           <PopoverHeader>
             <PopoverTitle>Filter by</PopoverTitle>
           </PopoverHeader>
           {filtersSetup.map((filter) => {
             const value = localFilters[filter.id as keyof ProductFilters];
             switch (filter.type) {
-              case "select":
+              case 'select':
                 return (
-                  <Field className="" key={filter.id}>
-                    <FieldLabel className="">{filter.label}</FieldLabel>
+                  <Field className='' key={filter.id}>
+                    <FieldLabel className=''>{filter.label}</FieldLabel>
                     <div>
                       <Select
-                        defaultValue="All"
-                        value={(value as string | null) || ""}
+                        defaultValue='All'
+                        value={(value as string | null) || ''}
                         onValueChange={(value) =>
                           setLocalFilters((prev) => ({
                             ...prev,
@@ -88,7 +91,7 @@ const Filter = ({
                           }))
                         }
                       >
-                        <SelectTrigger className="w-full max-w-48">
+                        <SelectTrigger className='w-full max-w-48'>
                           <SelectValue
                             placeholder={`Select a ${filter.label}`}
                           />
@@ -96,7 +99,7 @@ const Filter = ({
                         <SelectContent>
                           <SelectGroup>
                             <SelectLabel>{filter.label}</SelectLabel>
-                            <SelectItem value="all">All</SelectItem>
+                            <SelectItem value='all'>All</SelectItem>
                             {filter.options?.map((option) => (
                               <SelectItem
                                 key={option.value ? option.value : option}
@@ -111,28 +114,28 @@ const Filter = ({
                     </div>
                   </Field>
                 );
-              case "date": {
+              case 'date': {
                 return (
-                  <Field className="mx-auto" key={filter.id}>
-                    <FieldLabel htmlFor="date-picker-range">
+                  <Field className='mx-auto' key={filter.id}>
+                    <FieldLabel htmlFor='date-picker-range'>
                       {filter.label}
                     </FieldLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button
-                          id="date-picker-range"
-                          variant="outline"
-                          className="justify-start"
+                          id='date-picker-range'
+                          variant='outline'
+                          className='justify-start'
                         >
                           <CalendarIcon />
                           {value?.from ? (
                             value.to ? (
                               <>
-                                {format(value.from, "LLL dd, y")} -{" "}
-                                {format(value.to, "LLL dd, y")}
+                                {format(value.from, 'LLL dd, y')} -{' '}
+                                {format(value.to, 'LLL dd, y')}
                               </>
                             ) : (
-                              format(value.from, "LLL dd, y")
+                              format(value.from, 'LLL dd, y')
                             )
                           ) : (
                             <span>Pick a date</span>
@@ -140,13 +143,13 @@ const Filter = ({
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent
-                        className="w-auto p-0 scale-75"
-                        align="center"
-                        side="right"
+                        className='w-auto p-0 scale-75'
+                        align='center'
+                        side='right'
                       >
                         <Calendar
-                          className="pb-9"
-                          mode="range"
+                          className='pb-9'
+                          mode='range'
                           defaultMonth={value?.from}
                           selected={value}
                           onSelect={(range) => {
@@ -164,9 +167,9 @@ const Filter = ({
                             // head_cell: 'text-muted-foreground w-8 text-xs',
                             // row: 'flex w-full mt-1',
                             // cell: 'h-8 w-8 text-center text-xs',
-                            day: "h-8 w-8 p-0 text-xs",
-                            range_start: "h-8 w-8",
-                            range_end: "h-4 w-4",
+                            day: 'h-8 w-8 p-0 text-xs',
+                            range_start: 'h-8 w-8',
+                            range_end: 'h-4 w-4',
                           }}
                         />
                       </PopoverContent>
@@ -174,10 +177,10 @@ const Filter = ({
                   </Field>
                 );
               }
-              case "numberRange": {
+              case 'numberRange': {
                 return (
-                  <Field key={filter.id} className="mx-auto">
-                    <FieldLabel htmlFor="amount-range">
+                  <Field key={filter.id} className='mx-auto'>
+                    <FieldLabel htmlFor='amount-range'>
                       {filter.label}
                     </FieldLabel>
                     <Slider
@@ -192,12 +195,12 @@ const Filter = ({
                         }))
                       }
                     />
-                    <div className="flex items-center gap-4 mt-2">
+                    <div className='flex items-center gap-4 mt-2'>
                       <Input
-                        id="amount-range"
-                        placeholder="Min"
-                        type="number"
-                        value={Array.isArray(value) ? value[0] : ("" as string)}
+                        id='amount-range'
+                        placeholder='Min'
+                        type='number'
+                        value={Array.isArray(value) ? value[0] : ('' as string)}
                         onChange={(e) =>
                           setLocalFilters((prev) => ({
                             ...prev,
@@ -205,11 +208,11 @@ const Filter = ({
                           }))
                         }
                       />
-                      <span className="-mx-2 text-sm">-</span>
+                      <span className='-mx-2 text-sm'>-</span>
                       <Input
-                        placeholder="Max"
-                        type="number"
-                        value={Array.isArray(value) ? value[1] : ("" as string)}
+                        placeholder='Max'
+                        type='number'
+                        value={Array.isArray(value) ? value[1] : ('' as string)}
                         onChange={(e) =>
                           setLocalFilters((prev) => ({
                             ...prev,
@@ -221,9 +224,9 @@ const Filter = ({
                   </Field>
                 );
               }
-              case "switch": {
+              case 'switch': {
                 return (
-                  <Field key={filter.id} className="mx-auto">
+                  <Field key={filter.id} className='mx-auto'>
                     <FieldLabel htmlFor={filter.id}>{filter.label}</FieldLabel>
                     <Switch
                       id={filter.id}
@@ -244,7 +247,7 @@ const Filter = ({
           })}
           <Button
             onClick={() => updateFilters(localFilters)}
-            className="w-full"
+            className='w-full'
           >
             Apply Filters
           </Button>

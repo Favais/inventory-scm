@@ -1,8 +1,8 @@
 'use client';
-import AddCategory from '@/components/dashboard/categories/AddCategory';
-import CategoriesCard from '@/components/dashboard/categories/CategoriesCard';
+import AddCategory from '@/features/categories/components/AddCategory';
+import CategoriesCard from '@/features/categories/components/CategoriesCard';
 import { Card } from '@/components/ui/card';
-import { useCategories } from '@/hooks/useCategories';
+import { useCategories } from '@/features/categories/hooks/useCategories';
 import { Plus } from 'lucide-react';
 import React from 'react';
 
