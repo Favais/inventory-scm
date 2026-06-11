@@ -18,7 +18,6 @@ import { useEffect } from 'react';
 const DashboardPage = () => {
   const { logout, loading, error } = useLogout();
   const authState = useAppSelector((state: RootState) => state.auth);
-  const { data: inventoryStats, isLoading } = useInventoryStats();
 
   // useEffect(() => {
   //   if (!authState.user || !authState.isAuthenticated) {
@@ -39,7 +38,7 @@ const DashboardPage = () => {
   }
   return (
     <div className='h-full p-2 space-y-4 overflow-y-auto'>
-      <StatCards inventoryStats={inventoryStats} />
+      <StatCards />
       <div className='grid grid-cols-[2fr_2fr_1fr] gap-3'>
         <StockMvChart />
         <CategoryDistribution />

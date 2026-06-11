@@ -53,6 +53,7 @@ export class InventoryService {
     const skip = (page - 1) * limit;
 
     const where: Prisma.InventoryWhereInput = {};
+
     if (searchDto.search) {
       where.OR = [
         {
@@ -185,7 +186,24 @@ export class InventoryService {
     });
     const topCategories = await this.getTopCategoriesByStock();
 
-    return { total, outOfStocksCount, topCategories };
+    const valueResult = await this.prisma.inventory.findMany({
+      where: {
+        product: {
+          unitPrice: {
+            gt: 0,
+          },
+        },
+      },
+      include: {
+        product: true,
+      },
+    });
+
+    const inventoryValue = valueResult.reduce((sum, item) => {
+      return sum + item.quantityOnHand * Number(item.product.unitPrice);
+    }, 0);
+
+    return { total, outOfStocksCount, topCategories, inventoryValue };
   }
 
   private calculateStockStatus(

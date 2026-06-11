@@ -8,6 +8,7 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from 'recharts';
+import { ca } from 'zod/locales';
 
 const stockData = [
   { name: 'Fiction', value: 420 },
@@ -33,6 +34,11 @@ const COLORS = {
   'Comics & Manga': '#3C6E71',
 };
 const CategoryDistribution = () => {
+  const { data: inventory } = useInventoryStats({});
+  const categoryData = inventory.topCategories.map((cat) => ({
+    name: cat.categoryName,
+    value: cat.totalStock,
+  }));
   return (
     <div className='bg-white shadow rounded-lg p-3'>
       <div className='p-2'>
@@ -50,7 +56,7 @@ const CategoryDistribution = () => {
           >
             {/* <Legend /> */}
             <Pie
-              data={stockData}
+              data={categoryData}
               dataKey={'value'}
               cx='50%'
               cy='50%'
@@ -70,7 +76,7 @@ const CategoryDistribution = () => {
               ))}
             </Pie>
             <Pie
-              data={salesData}
+              data={categoryData}
               dataKey={'value'}
               cx='50%'
               cy='50%'

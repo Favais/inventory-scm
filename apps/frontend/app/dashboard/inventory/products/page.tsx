@@ -217,7 +217,6 @@ const ProductsPage = () => {
   const columns = useMemo(() => {
     return ProductsColumns;
   }, []);
-  console.log(products);
 
   const productTable = useReactTable({
     columns,
