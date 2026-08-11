@@ -8,5 +8,6 @@ import { ProductsModule } from '../products/products.module.js';
   imports: [PrismaModule, ProductsModule],
   controllers: [InventoryController],
   providers: [InventoryService],
+  exports: [InventoryService],
 })
 export class InventoryModule {}

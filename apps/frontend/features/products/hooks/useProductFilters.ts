@@ -44,7 +44,12 @@ export function useProductFilters() {
       const params = new URLSearchParams(window.location.search);
 
       Object.entries(newValues).forEach(([key, value]) => {
-        if (value === undefined || value === null || value === '' || value === 'all') {
+        if (
+          value === undefined ||
+          value === null ||
+          value === '' ||
+          value === 'all'
+        ) {
           params.delete(key);
         } else {
           params.set(key, String(value));
@@ -66,7 +71,6 @@ export function useProductFilters() {
     const t = setTimeout(() => {
       updateFilters({ search });
     }, 400);
-    console.log('search changed', search, filters.search);
     return () => clearTimeout(t);
   }, [search, updateFilters, filters.search]);
 

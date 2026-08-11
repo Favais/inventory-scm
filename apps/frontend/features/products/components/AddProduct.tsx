@@ -23,7 +23,6 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { useCategories } from '@/features/categories/hooks/useCategories';
-import { useCreateProduct } from '@/features/products/hooks/useCreateProduct';
 import { cn } from '@/lib/utils';
 import { ProductFormValues, productSchema, unitOfMeasureEnum } from '@/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -31,6 +30,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { useCreateProduct } from '../hooks/useCreateProduct';
 
 const AddProduct = () => {
   const [open, setOpen] = useState(false);
@@ -80,7 +80,7 @@ const AddProduct = () => {
         <DialogTrigger asChild>
           <Button className='rounded-md'>Add Product</Button>
         </DialogTrigger>
-        <DialogContent className='sm:max-w-3xl'>
+        <DialogContent className='sm:max-w-3xl' aria-description=''>
           <form onSubmit={handleSubmit(onSubmit)}>
             <DialogHeader>
               <DialogTitle>Add Product</DialogTitle>

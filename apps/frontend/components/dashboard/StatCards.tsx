@@ -69,7 +69,6 @@ export const StatCard = ({
 
 export const StatCards = () => {
   const { data: inventoryStats, isLoading } = useInventoryStats();
-  console.log(inventoryStats);
 
   const stats = inventoryStats
     ? [

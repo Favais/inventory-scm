@@ -2,9 +2,7 @@ import api from '@/lib/api';
 import { Inventory } from '@/types/inventory.types';
 import { useQuery } from '@tanstack/react-query';
 
-const getInventory = async (
-  searchParams: SearchInventoryDto,
-): Promise<Inventory[]> => {
+const getInventory = async (searchParams): Promise<Inventory[]> => {
   try {
     const query = new URLSearchParams(
       searchParams as Record<string, string>,
@@ -17,7 +15,7 @@ const getInventory = async (
   }
 };
 
-export const useInventory = (searchParams: SearchInventoryDto) => {
+export const useInventory = (searchParams) => {
   return useQuery({
     queryKey: ['inventory', searchParams],
     queryFn: () => getInventory(searchParams),

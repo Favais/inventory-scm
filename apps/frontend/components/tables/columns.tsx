@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import ProductDetails from '../../features/products/components/ViewProduct';
 import EditProduct from '../../features/products/components/EditProduct';
 import DeleteProduct from '../../features/products/components/DeleteProduct';
+import { getCategoryColor } from '@/lib/utils/categoryColors';
 
 export type RecentActivity = {
   date: string;
@@ -34,18 +35,6 @@ const CATEGORY_COLORS = [
   'bg-[#75485E]/15 text-[#75485E]', // mauve
   'bg-[#808F85]/15 text-[#808F85]', // olive
 ];
-
-function getCategoryColor(category: string) {
-  let hash = 0;
-
-  for (let i = 0; i < category.length; i++) {
-    hash = category.charCodeAt(i) + ((hash << 5) - hash);
-  }
-
-  const index = Math.abs(hash) % CATEGORY_COLORS.length;
-
-  return CATEGORY_COLORS[index];
-}
 
 const statusVariantMap: Record<
   string,
@@ -212,6 +201,7 @@ export const ProductsColumns: ColumnDef<Product>[] = [
     header: 'Category',
     cell: ({ row }) => {
       const category = row.getValue('category');
+
       return (
         <Badge className={getCategoryColor(category.name)}>
           {category.name}

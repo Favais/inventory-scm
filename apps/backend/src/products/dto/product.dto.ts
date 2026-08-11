@@ -46,7 +46,7 @@ export class CreateProductDto {
   categoryId?: string;
 
   @IsEnum(UnitOfMeasure)
-  unitOfMeasure: UnitOfMeasure;
+  unitOfMeasure!: UnitOfMeasure;
 
   @IsNumber()
   @Min(0)

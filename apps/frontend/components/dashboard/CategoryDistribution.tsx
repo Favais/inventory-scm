@@ -1,4 +1,6 @@
 import { useInventoryStats } from '@/features/inventory/hooks/useInventoryStats';
+import { cn } from '@/lib/utils';
+import { getCategoryColor } from '@/lib/utils/categoryColors';
 import React from 'react';
 import {
   Cell,
@@ -26,16 +28,19 @@ const salesData = [
   { name: 'Comics & Manga', value: 170 },
 ];
 
-const COLORS = {
-  Fiction: '#15475A',
-  'Non-Fiction': '#F4AC45',
-  Educational: '#75485E',
-  Children: '#808F85',
-  'Comics & Manga': '#3C6E71',
-};
+const CATEGORY_COLORS = [
+  '#15475A', // primary teal
+  '#F4AC45', // accent amber
+  '#75485E', // mauve
+  '#808F85', // olive gray
+  '#3C6E71', // blue-green
+  '#A26769', // dusty rose
+  '#5C677D', // slate blue
+  '#7A9E7E', // sage green
+];
 const CategoryDistribution = () => {
   const { data: inventory } = useInventoryStats({});
-  const categoryData = inventory.topCategories.map((cat) => ({
+  const categoryData = inventory?.topCategories?.map((cat) => ({
     name: cat.categoryName,
     value: cat.totalStock,
   }));
@@ -70,7 +75,7 @@ const CategoryDistribution = () => {
               {stockData.map((entry, index) => (
                 <Cell
                   key={`stock-${index}`}
-                  fill={COLORS[entry.name]}
+                  fill={CATEGORY_COLORS[index % CATEGORY_COLORS.length]}
                   opacity={0.7} // lighter to distinguish
                 />
               ))}
@@ -88,15 +93,25 @@ const CategoryDistribution = () => {
               // label
             >
               {salesData.map((entry, index) => (
-                <Cell key={`sales-${index}`} fill={COLORS[entry.name]} />
+                <Cell
+                  key={`sales-${index}`}
+                  fill={CATEGORY_COLORS[index % CATEGORY_COLORS.length]} // offset color for sales
+                />
               ))}
             </Pie>
-            <Tooltip />
+            <Tooltip
+              contentStyle={{
+                borderRadius: 100,
+                padding: '5px 15px',
+                fontSize: 15,
+              }}
+            />
           </PieChart>
         </div>
         <div className='space-y-3'>
-          {stockData.map((item) => {
-            const sales = salesData.find((s) => s.name === item.name);
+          {categoryData?.map((item, index) => {
+            // const sales = salesData.find((s) => s.name === item.name);
+            console.log(CATEGORY_COLORS[index % CATEGORY_COLORS.length]);
 
             return (
               <div
@@ -106,8 +121,7 @@ const CategoryDistribution = () => {
                 {/* LEFT: color + name */}
                 <div className='flex items-center gap-3'>
                   <div
-                    className='w-3 h-3 rounded-sm'
-                    style={{ backgroundColor: COLORS[item.name] }}
+                    className={`bg-[${CATEGORY_COLORS[index % CATEGORY_COLORS.length]}] w-3 h-3 rounded-sm`}
                   />
                   <span className='text-sm font-medium'>{item.name}</span>
                 </div>

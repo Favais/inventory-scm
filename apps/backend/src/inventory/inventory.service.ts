@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateInventoryDto } from './dto/create-inventory.dto.js';
 import { UpdateInventoryDto } from './dto/update-inventory.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -14,7 +18,9 @@ export class InventoryService {
   ) {}
 
   async create(createInventoryDto: CreateInventoryDto) {
-    const product = await this.product.findOne(createInventoryDto.productId);
+    const product = await this.prisma.product.findUnique({
+      where: { id: createInventoryDto.productId },
+    });
     const existingInventory = await this.prisma.inventory.findFirst({
       where: {
         productId: createInventoryDto.productId,
@@ -206,6 +212,161 @@ export class InventoryService {
     return { total, outOfStocksCount, topCategories, inventoryValue };
   }
 
+  async increaseStock(
+    wareHouseId: string,
+    productId: string,
+    quantity: number,
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ) {
+    if (quantity <= 0) {
+      throw new BadRequestException(
+        'Inventory quantity must be greater than zero',
+      );
+    }
+
+    const inventory = await this.findByProductAndWarehouse(
+      productId,
+      wareHouseId,
+      tx,
+    );
+
+    if (!inventory) {
+      return await this.create({
+        productId,
+        warehouseId: wareHouseId,
+        quantityOnHand: quantity,
+        status: this.calculateStockStatus(quantity, 5),
+      });
+    }
+    return tx.inventory.update({
+      where: { id: inventory.id },
+      data: {
+        quantityOnHand: { increment: quantity },
+        updatedById: userId,
+      },
+    });
+  }
+
+  async decreaseStock(
+    wareHouseId: string,
+    productId: string,
+    quantity: number,
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ) {
+    if (quantity <= 0) {
+      throw new BadRequestException('Quantity must be greater than zero');
+    }
+
+    const inventory = await this.findByProductAndWarehouse(
+      productId,
+      wareHouseId,
+      tx,
+    );
+
+    if (!inventory) {
+      throw new NotFoundException('Source inventory not found');
+    }
+
+    if (inventory.quantityOnHand <= 0) {
+      throw new BadRequestException('No inventory');
+    }
+
+    if (inventory.quantityOnHand - quantity < 0) {
+      throw new BadRequestException(
+        'insufficient stock to decrease by the specified quantity',
+      );
+    }
+
+    return tx.inventory.update({
+      where: { id: inventory.id },
+      data: { quantityOnHand: { decrement: quantity }, updatedById: userId },
+    });
+  }
+
+  async transferStock(
+    sourceWarehouseId: string,
+    destinationWarehouseId: string,
+    productId: string,
+    quantity: number,
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ) {
+    const sourceInventory = await this.findByProductAndWarehouse(
+      productId,
+      sourceWarehouseId,
+      tx,
+    );
+    if (!sourceInventory) {
+      throw new NotFoundException(
+        `Source inventory not found for product ${productId}`,
+      );
+    }
+
+    if (sourceInventory.quantityOnHand < quantity) {
+      throw new BadRequestException(
+        `Insufficient stock in source warehouse for product ${productId}`,
+      );
+    }
+
+    const destinationInventory = await this.findByProductAndWarehouse(
+      productId,
+      destinationWarehouseId,
+      tx,
+    );
+
+    await tx.inventory.update({
+      where: { id: sourceInventory.id },
+      data: {
+        quantityOnHand: { decrement: quantity },
+        updatedById: userId,
+      },
+    });
+
+    if (destinationInventory) {
+      await tx.inventory.update({
+        where: { id: destinationInventory.id },
+        data: {
+          quantityOnHand: { increment: quantity },
+          updatedById: userId,
+        },
+      });
+    } else {
+      await tx.inventory.create({
+        data: {
+          productId,
+          warehouseId: destinationWarehouseId,
+          quantityOnHand: quantity,
+          status: this.calculateStockStatus(quantity, 5),
+          updatedById: userId,
+        },
+      });
+    }
+  }
+
+  async adjustStock(
+    warehouseId: string,
+    productId: string,
+    quantity: number,
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ) {
+    const inventory = await this.findByProductAndWarehouse(
+      productId,
+      warehouseId,
+      this.prisma,
+    );
+
+    if (!inventory) {
+      throw new NotFoundException('Inventory not found');
+    }
+    return tx.inventory.update({
+      where: { id: inventory.id },
+      data: { quantityOnHand: quantity, updatedById: userId },
+    });
+  }
+
   private calculateStockStatus(
     quantityOnHand: number,
     reorderThreshold: number,
@@ -219,6 +380,56 @@ export class InventoryService {
     }
 
     return 'IN_STOCK';
+  }
+
+  async validateProduct(productId: string) {
+    const product = await this.product.findOne(productId);
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+  }
+
+  async validateWarehouse(warehouseId: string, tx: Prisma.TransactionClient) {
+    const warehouse = await tx.warehouse.findUnique({
+      where: { id: warehouseId },
+    });
+
+    if (!warehouse) {
+      throw new NotFoundException('Warehouse not found');
+    }
+  }
+
+  async validateInventory(id: string, tx: Prisma.TransactionClient) {
+    const inventory = await tx.inventory.findUnique({
+      where: { id },
+      include: {
+        product: true,
+      },
+    });
+
+    if (!inventory) {
+      throw new NotFoundException('Inventory not found');
+    }
+    return inventory;
+  }
+
+  async findByProductAndWarehouse(
+    productId: string,
+    warehouseId: string,
+    tx: Prisma.TransactionClient,
+  ) {
+    return await tx.inventory.findUnique({
+      where: {
+        productId_warehouseId: {
+          productId,
+          warehouseId,
+        },
+      },
+      include: {
+        product: true,
+      },
+    });
   }
 
   async getTopCategoriesByStock() {
