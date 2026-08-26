@@ -10,7 +10,7 @@ const getProducts = async (query: string) => {
     return res.data;
   } catch (err) {
     console.error('Error fetching products:', err);
-    console.log(err);
+    console.log(err.response?.data);
     throw err;
   }
 };

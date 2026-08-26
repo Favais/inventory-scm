@@ -36,6 +36,7 @@ export class ProductsController {
   @Get()
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.CLERK, UserRole.VIEWER)
   async findAll(@Query() searchDto: SearchProductsDto) {
+    console.log(searchDto);
     return this.productsService.findAll(searchDto);
   }
 

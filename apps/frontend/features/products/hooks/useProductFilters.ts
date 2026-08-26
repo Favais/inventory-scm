@@ -10,7 +10,8 @@ export type ProductFilters = {
   categoryId?: string;
   page: number;
   isActive?: boolean;
-  price: number[];
+  minPrice?: number;
+  maxPrice?: number;
 };
 
 export function useProductFilters() {
@@ -32,8 +33,11 @@ export function useProductFilters() {
       isActive: searchParams.get('isActive')
         ? searchParams.get('isActive') === 'true'
         : undefined,
-      price: searchParams.get('price')
-        ? searchParams.get('price')!.split(',').map(Number)
+      minPrice: searchParams.get('minPrice')
+        ? Number(searchParams.get('minPrice'))
+        : undefined,
+      maxPrice: searchParams.get('maxPrice')
+        ? Number(searchParams.get('maxPrice'))
         : undefined,
     };
   }, [searchParams]);
@@ -66,6 +70,16 @@ export function useProductFilters() {
     [pathname, replace],
   );
 
+  const resetFilters = useCallback(() => {
+    const params = new URLSearchParams();
+
+    params.set('page', '1');
+
+    replace(`${pathname}?${params.toString()}`);
+
+    setSearch('');
+  }, [pathname, replace]);
+
   // 4. Debounced search sync
   useEffect(() => {
     const t = setTimeout(() => {
@@ -79,5 +93,6 @@ export function useProductFilters() {
     search,
     setSearch,
     updateFilters,
+    resetFilters,
   };
 }

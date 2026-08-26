@@ -232,11 +232,14 @@ export class InventoryService {
     );
 
     if (!inventory) {
-      return await this.create({
-        productId,
-        warehouseId: wareHouseId,
-        quantityOnHand: quantity,
-        status: this.calculateStockStatus(quantity, 5),
+      return await tx.inventory.create({
+        data: {
+          productId,
+          warehouseId: wareHouseId,
+          quantityOnHand: quantity,
+          status: this.calculateStockStatus(quantity, 5),
+          updatedById: userId,
+        },
       });
     }
     return tx.inventory.update({

@@ -141,10 +141,10 @@ export class ProductsService {
       where.categoryId = searchDto.categoryId;
     }
 
-    if (searchDto.price) {
+    if (searchDto.minPrice !== undefined && searchDto.maxPrice !== undefined) {
       where.unitPrice = {
-        gte: searchDto.price[0],
-        lte: searchDto.price[1],
+        gte: searchDto.minPrice,
+        lte: searchDto.maxPrice,
       };
     }
 

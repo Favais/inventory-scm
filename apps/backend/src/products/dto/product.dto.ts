@@ -152,13 +152,13 @@ export class SearchProductsDto {
   @Min(1)
   limit?: number;
 
-  @IsNumber({}, { each: true })
+  @IsNumber()
   @IsOptional()
-  @Transform(({ value }: { value: string | number[] }) => {
-    if (typeof value === 'string') {
-      return value.split(',').map(Number);
-    }
-    return value;
-  })
-  price?: number[];
+  @Type(() => Number)
+  minPrice?: number;
+
+  @IsNumber()
+  @IsOptional()
+  @Type(() => Number)
+  maxPrice?: number;
 }

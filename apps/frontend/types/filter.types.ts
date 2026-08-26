@@ -3,4 +3,5 @@ export type FilterConfig = {
   label: string;
   type: string;
   options?: { label: string; value: string }[];
+  range?: { min: string; max: string };
 };

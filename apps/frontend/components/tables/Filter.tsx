@@ -45,20 +45,30 @@ export const PAYMENT_STATUS = ['All', 'Paid', 'Pending', 'Partial'] as const;
 const Filter = ({
   table,
   filtersSetup,
+  applyFilters,
+  resetFilters,
+  value,
 }: {
   table: any;
   filtersSetup: FilterConfig[];
+  applyFilters: (filters: ProductFilters) => void;
+  resetFilters: () => void;
+  value: ProductFilters;
 }) => {
-  const { updateFilters, filters } = useProductFilters();
-  const [localFilters, setLocalFilters] = useState(filters);
+  const [localFilters, setLocalFilters] = useState(value);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    setLocalFilters(filters);
-  }, [filters]);
+    setLocalFilters(value);
+  }, [value]);
 
+  const handleApplyFilters = () => {
+    applyFilters(localFilters);
+    setOpen(false);
+  };
   return (
     <div>
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             variant='outline'
@@ -74,7 +84,8 @@ const Filter = ({
             <PopoverTitle>Filter by</PopoverTitle>
           </PopoverHeader>
           {filtersSetup.map((filter) => {
-            const value = localFilters[filter.id as keyof ProductFilters];
+            const value = localFilters[filter.id];
+
             switch (filter.type) {
               case 'select':
                 return (
@@ -102,10 +113,10 @@ const Filter = ({
                             <SelectItem value='all'>All</SelectItem>
                             {filter.options?.map((option) => (
                               <SelectItem
-                                key={option.value ? option.value : option}
-                                value={option.value ? option.value : option}
+                                key={option.value}
+                                value={option.value ? option.value : ''}
                               >
-                                {option.label ? option.label : option}
+                                {option.label ? option.label : ''}
                               </SelectItem>
                             ))}
                           </SelectGroup>
@@ -184,27 +195,34 @@ const Filter = ({
                       {filter.label}
                     </FieldLabel>
                     <Slider
-                      value={(value as number[]) || [0, 1000000]}
+                      value={[
+                        localFilters[filter.range?.min] ?? 0,
+                        localFilters[filter.range?.max] ?? 1000000,
+                      ]}
                       min={0}
                       max={1000000}
                       step={1000}
-                      onValueChange={(newValue) =>
-                        setLocalFilters((prev) => ({
+                      onValueChange={(newValue) => {
+                        return setLocalFilters((prev) => ({
                           ...prev,
-                          [filter.id]: newValue,
-                        }))
-                      }
+                          [filter.range?.min]: newValue[0],
+                          [filter.range?.max]: newValue[1],
+                        }));
+                      }}
                     />
                     <div className='flex items-center gap-4 mt-2'>
                       <Input
                         id='amount-range'
                         placeholder='Min'
                         type='number'
-                        value={Array.isArray(value) ? value[0] : ('' as string)}
+                        value={localFilters[filter.range?.min] ?? ''}
                         onChange={(e) =>
                           setLocalFilters((prev) => ({
                             ...prev,
-                            [filter.id]: [e.target.value],
+                            minPrice:
+                              e.target.value === ''
+                                ? undefined
+                                : Number(e.target.value),
                           }))
                         }
                       />
@@ -212,11 +230,14 @@ const Filter = ({
                       <Input
                         placeholder='Max'
                         type='number'
-                        value={Array.isArray(value) ? value[1] : ('' as string)}
+                        value={localFilters[filter.range?.max] ?? ''}
                         onChange={(e) =>
                           setLocalFilters((prev) => ({
                             ...prev,
-                            [filter.id]: [prev[0], e.target.value],
+                            maxPrice:
+                              e.target.value === ''
+                                ? undefined
+                                : Number(e.target.value),
                           }))
                         }
                       />
@@ -245,12 +266,14 @@ const Filter = ({
                 return null;
             }
           })}
-          <Button
-            onClick={() => updateFilters(localFilters)}
-            className='w-full'
-          >
-            Apply Filters
-          </Button>
+          <div className='flex gap-2 mt-2 w-full justify-end'>
+            <Button variant='ghost' onClick={resetFilters} className=''>
+              Clear Filters
+            </Button>
+            <Button onClick={handleApplyFilters} className=''>
+              Apply Filters
+            </Button>
+          </div>
         </PopoverContent>
       </Popover>
     </div>

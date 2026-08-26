@@ -31,7 +31,7 @@ import {
   transactionItemSchema,
 } from '@/schemas/src/transaction.schema';
 import { Badge } from '@/components/ui/badge';
-import { X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -61,7 +61,14 @@ const StockTransaction = () => {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(createStockTransactionSchema),
+    defaultValues: {
+      transactionType: undefined,
+      notes: '',
+      items: [],
+    },
   });
+
+  console.log('Errors:', errors); // Log the errors to the console for debugging
   const { data: warehouses, isLoading } = useWarehouses();
   const { mutateAsync, isPending } = useCreateTransaction();
   const { fields, append, remove, update } = useFieldArray({
@@ -71,16 +78,35 @@ const StockTransaction = () => {
   const transactionType = watch('transactionType');
 
   const onsubmit = async (data: CreateStockTransactionFormData) => {
-    const payLoad: CreateStockTransactionPayload = {
-      ...data,
+    const payload: CreateStockTransactionPayload = {
+      transactionType: data.transactionType,
+      notes: data.notes,
       items: data.items.map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
         unitCost: item.unitCost,
       })),
     };
+    if (data.transactionType === 'RECEIPT') {
+      payload.destinationWarehouseId = data.destinationWarehouseId;
+    }
+
+    if (data.transactionType === 'ISSUE') {
+      payload.sourceWarehouseId = data.sourceWarehouseId;
+    }
+
+    if (data.transactionType === 'TRANSFER') {
+      payload.sourceWarehouseId = data.sourceWarehouseId;
+      payload.destinationWarehouseId = data.destinationWarehouseId;
+    }
+
+    if (data.transactionType === 'ADJUSTMENT') {
+      payload.sourceWarehouseId = data.sourceWarehouseId;
+    }
+    console.log('FORM DATA:', data);
+    console.log('PAYLOAD:', payload);
     try {
-      await mutateAsync(payLoad);
+      await mutateAsync(payload);
       reset();
       toast.success('Transaction created successfully');
       setIsOpen(false);
@@ -90,22 +116,18 @@ const StockTransaction = () => {
     }
   };
 
-  useEffect(() => {
-    console.log(errors);
-  }, [errors]);
-
   return (
     <div>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
           <Button>Open Stock Transaction</Button>
         </DialogTrigger>
-        <DialogContent className=' max-w-5xl!'>
+        <DialogContent className=' max-w-2xl!'>
           <DialogHeader>
             <DialogTitle>Stock Transaction</DialogTitle>
           </DialogHeader>
           <form className=' min-w-0' onSubmit={handleSubmit(onsubmit)}>
-            <div className='grid grid-cols-2 divide-x gap-4'>
+            <div className=' divide-x gap-4'>
               <div className='pr-3'>
                 <Field>
                   <Label htmlFor='reason' id='reason'>
@@ -146,7 +168,6 @@ const StockTransaction = () => {
                           name='destinationWarehouseId'
                           render={({ field }) => (
                             <Select
-                              id='destinationWarehouseId'
                               value={field.value}
                               onValueChange={field.onChange}
                             >
@@ -223,60 +244,87 @@ const StockTransaction = () => {
                     <div className='space-y-3'>
                       <Field>
                         <Label>Source Warehouse</Label>
-                        <Controller {...register('sourceWarehouseId')}>
-                          <SelectTrigger className='w-full'>
-                            <SelectValue placeholder='Select source warehouse' />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {warehouses?.map((warehouse) => (
-                              <SelectItem
-                                key={warehouse.id}
-                                value={warehouse.id}
-                              >
-                                {warehouse.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Controller>
+                        <Controller
+                          control={control}
+                          name='sourceWarehouseId'
+                          render={({ field }) => (
+                            <Select
+                              value={field.value}
+                              onValueChange={field.onChange}
+                            >
+                              <SelectTrigger className='w-full'>
+                                <SelectValue placeholder='Select source warehouse' />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {warehouses?.map((warehouse) => (
+                                  <SelectItem
+                                    key={warehouse.id}
+                                    value={warehouse.id}
+                                  >
+                                    {warehouse.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
                       </Field>
                       <Field>
                         <Label>Destination Warehouse</Label>
-                        <Select
-                          id='destinationWarehouseId'
-                          {...register('destinationWarehouseId')}
-                        >
-                          <SelectTrigger className='w-full'>
-                            <SelectValue placeholder='Select destination warehouse' />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {warehouses?.map((warehouse) => (
-                              <SelectItem
-                                key={warehouse.id}
-                                value={warehouse.id}
-                              >
-                                {warehouse.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <Controller
+                          control={control}
+                          name='destinationWarehouseId'
+                          render={({ field }) => (
+                            <Select
+                              value={field.value}
+                              onValueChange={field.onChange}
+                            >
+                              <SelectTrigger className='w-full'>
+                                <SelectValue placeholder='Select destination warehouse' />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {warehouses?.map((warehouse) => (
+                                  <SelectItem
+                                    key={warehouse.id}
+                                    value={warehouse.id}
+                                  >
+                                    {warehouse.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
                       </Field>
                     </div>
                   )}
                   {transactionType === 'ADJUSTMENT' && (
                     <Field>
                       <Label>Warehouse</Label>
-                      <Select id='warehouseId' {...register('warehouseId')}>
-                        <SelectTrigger className='w-full'>
-                          <SelectValue placeholder='Select warehouse' />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {warehouses?.map((warehouse) => (
-                            <SelectItem key={warehouse.id} value={warehouse.id}>
-                              {warehouse.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Controller
+                        control={control}
+                        name='sourceWarehouseId'
+                        render={({ field }) => (
+                          <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                          >
+                            <SelectTrigger className='w-full'>
+                              <SelectValue placeholder='Select warehouse' />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {warehouses?.map((warehouse) => (
+                                <SelectItem
+                                  key={warehouse.id}
+                                  value={warehouse.id}
+                                >
+                                  {warehouse.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
                     </Field>
                   )}
                   {transactionType && (
@@ -368,9 +416,24 @@ const StockTransaction = () => {
                 </div>
               </div>
             </div>
-            <DialogFooter>
+            <DialogFooter className='mt-3'>
+              <Button
+                variant='outline'
+                type='button'
+                onClick={() => {
+                  reset();
+                  setIsOpen(false);
+                }}
+              >
+                Cancel
+              </Button>
+
               <Button variant='default' type='submit' className=''>
-                Submit
+                {isPending ? (
+                  <Loader2 className='animate-spin' />
+                ) : (
+                  'Submit Transaction'
+                )}
               </Button>
             </DialogFooter>
           </form>
