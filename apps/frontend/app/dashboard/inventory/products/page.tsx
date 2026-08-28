@@ -4,7 +4,10 @@ import Search from '@/components/dashboard/Search';
 import { ProductsColumns, Product } from '@/components/tables/columns';
 import DataTable from '@/components/tables/DataTable';
 import Filter from '@/components/tables/Filter';
-import { useProductFilters } from '@/features/products/hooks/useProductFilters';
+import {
+  useProductFilters,
+  useProductSorting,
+} from '@/features/products/hooks/useProductFilters';
 import useProducts from '@/features/products/hooks/useProducts';
 import buildSearchParams from '@/lib/utils/buildSearchParams';
 import {
@@ -22,21 +25,16 @@ import { useCategories } from '@/features/categories/hooks/useCategories';
 const ProductsPage = () => {
   const [sorting, setSorting] = useState([
     {
-      id: 'createdAt',
-      desc: true,
-    },
-    {
       id: 'name',
-      desc: false,
-    },
-    {
-      id: 'price',
       desc: false,
     },
   ]);
   const searchParams = useSearchParams();
   const { search, setSearch, updateFilters, filters, resetFilters } =
     useProductFilters();
+  const params = useProductSorting({
+    sorting,
+  });
   const [globalFilter, setGlobalFilter] = useState('');
   const { data, isLoading, isError } = useProducts(searchParams.toString());
   const { data: categories } = useCategories();
@@ -76,6 +74,7 @@ const ProductsPage = () => {
     // getFilteredRowModel: getFilteredRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     manualFiltering: true,
+    manualSorting: true,
     state: {
       sorting,
       globalFilter,
@@ -93,8 +92,7 @@ const ProductsPage = () => {
           />
           <Filter
             table={productTable}
-            filters
-            Setup={productFilters}
+            filtersSetup={productFilters}
             applyFilters={updateFilters}
             value={filters}
             resetFilters={resetFilters}

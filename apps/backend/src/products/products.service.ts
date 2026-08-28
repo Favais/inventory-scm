@@ -173,7 +173,7 @@ export class ProductsService {
           },
         },
         orderBy: {
-          createdAt: 'desc',
+          [searchDto.sortBy || 'createdAt']: searchDto.sortOrder || 'desc',
         },
         skip,
         take: limit,

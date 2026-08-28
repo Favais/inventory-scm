@@ -177,7 +177,17 @@ export const ProductsColumns: ColumnDef<Product>[] = [
 
   {
     accessorKey: 'name',
-    header: 'Product',
+    header: ({ column }) => {
+      return (
+        <Button
+          variant='ghost'
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        >
+          Product Name
+          <ArrowUpDown />
+        </Button>
+      );
+    },
     cell: ({ row }) => {
       const name = row.getValue('name') as string;
       return (
@@ -212,7 +222,17 @@ export const ProductsColumns: ColumnDef<Product>[] = [
   },
   {
     accessorKey: 'unitPrice',
-    header: 'Price',
+    header: ({ column }) => {
+      return (
+        <Button
+          variant='ghost'
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        >
+          Price
+          <ArrowUpDown />
+        </Button>
+      );
+    },
     cell: ({ row }) => {
       const price = row.getValue('unitPrice') as number;
 

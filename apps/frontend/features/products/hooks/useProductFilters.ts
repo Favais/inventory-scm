@@ -2,7 +2,7 @@
 
 import { se } from 'date-fns/locale';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { use, useCallback, useEffect, useMemo, useState } from 'react';
 
 export type ProductFilters = {
   search?: string;
@@ -95,4 +95,32 @@ export function useProductFilters() {
     updateFilters,
     resetFilters,
   };
+}
+
+export function useProductSorting({
+  sorting,
+}: {
+  sorting: { id: string; desc: boolean }[];
+}) {
+  const { replace } = useRouter();
+  const pathname = usePathname();
+  console.log(sorting);
+
+  const sort = sorting[0];
+
+  const params = useMemo(() => {
+    const searchParams = new URLSearchParams();
+    if (sort) {
+      searchParams.set('sortBy', sort.id);
+      searchParams.set('sortOrder', sort.desc ? 'desc' : 'asc');
+    }
+    return searchParams;
+  }, [sort]);
+
+  useEffect(() => {
+    const query = params.toString();
+    replace(query ? `${pathname}?${query}` : pathname);
+  }, [params, replace, pathname]);
+
+  return params;
 }

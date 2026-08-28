@@ -161,4 +161,12 @@ export class SearchProductsDto {
   @IsOptional()
   @Type(() => Number)
   maxPrice?: number;
+
+  @IsString()
+  @IsOptional()
+  sortBy?: string; // e.g., 'name', 'unitPrice', etc.
+
+  @IsString()
+  @IsOptional()
+  sortOrder?: 'asc' | 'desc'; // Sort order
 }
