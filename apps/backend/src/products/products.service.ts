@@ -126,6 +126,8 @@ export class ProductsService {
     const page = searchDto.page || 1;
     const limit = searchDto.limit || 10;
     const skip = (page - 1) * limit;
+    const sortBy = searchDto.sortBy || 'createdAt';
+    const sortOrder = searchDto.sortOrder || 'desc';
 
     // Build where clause
     const where: Prisma.ProductWhereInput = {};
@@ -173,7 +175,7 @@ export class ProductsService {
           },
         },
         orderBy: {
-          [searchDto.sortBy || 'createdAt']: searchDto.sortOrder || 'desc',
+          [sortBy || 'createdAt']: sortOrder || 'desc',
         },
         skip,
         take: limit,

@@ -29,7 +29,7 @@ const InventoryTable = () => {
     getSortedRowModel: getSortedRowModel(),
   });
   return (
-    <div className=' bg-white p-2 rounded-2xl min-h-0 min-w-0 overflow-hidden mt-4'>
+    <div className=' bg-white p-2 rounded-2xl min-h-0 min-w-0 overflow-hidden'>
       <div className='overflow-x-auto'>
         <DataTable
           table={inventoryTable}

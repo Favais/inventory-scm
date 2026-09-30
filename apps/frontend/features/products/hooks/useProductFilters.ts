@@ -1,8 +1,7 @@
 'use client';
 
-import { se } from 'date-fns/locale';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { use, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export type ProductFilters = {
   search?: string;
@@ -104,12 +103,14 @@ export function useProductSorting({
 }) {
   const { replace } = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   console.log(sorting);
 
   const sort = sorting[0];
 
   const params = useMemo(() => {
-    const searchParams = new URLSearchParams();
+    const searchParams = new URLSearchParams(window.location.search);
     if (sort) {
       searchParams.set('sortBy', sort.id);
       searchParams.set('sortOrder', sort.desc ? 'desc' : 'asc');
