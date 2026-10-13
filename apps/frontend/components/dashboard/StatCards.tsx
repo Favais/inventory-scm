@@ -1,8 +1,7 @@
-import React from 'react';
-import { DollarSign, LucideIcon } from 'lucide-react';
-import { mockStatCards } from '@/lib/utils/mockStats';
+import { DollarSign, Loader, Loader2, LucideIcon } from 'lucide-react';
 import { useInventoryStats } from '@/features/inventory/hooks/useInventoryStats';
 import { nairaFormatCurrency } from '@/lib/utils/formatCurrency';
+import SpinLoader from '../SpinLoader';
 
 interface StatCardProps {
   title: string;
@@ -70,31 +69,41 @@ export const StatCard = ({
 export const StatCards = () => {
   const { data: inventoryStats, isLoading } = useInventoryStats();
 
-  const stats = inventoryStats
-    ? [
-        {
-          title: 'Total Inventory',
-          value: inventoryStats.total,
-          icon: DollarSign,
-          trend: { value: 5, isPositive: true },
-          color: 'blue',
-        },
-        {
-          title: 'Inventory Value',
-          value: nairaFormatCurrency(inventoryStats.inventoryValue),
-          icon: DollarSign,
-          trend: { value: -2, isPositive: false },
-          color: 'green',
-        },
-        {
-          title: 'Out of Stock Items',
-          value: inventoryStats.outOfStocksCount,
-          icon: DollarSign,
-          trend: { value: 10, isPositive: false },
-          color: 'red',
-        },
-      ]
-    : [];
+  const stats = [
+    {
+      title: 'Total Inventory',
+      value: inventoryStats ? (
+        inventoryStats.total
+      ) : (
+        <Loader2 className='animate-spin' />
+      ),
+      icon: DollarSign,
+      trend: { value: 5, isPositive: true },
+      color: 'blue',
+    },
+    {
+      title: 'Inventory Value',
+      value: inventoryStats ? (
+        nairaFormatCurrency(inventoryStats.inventoryValue)
+      ) : (
+        <Loader2 className='animate-spin' />
+      ),
+      icon: DollarSign,
+      trend: { value: -2, isPositive: false },
+      color: 'green',
+    },
+    {
+      title: 'Out of Stock Items',
+      value: inventoryStats ? (
+        inventoryStats.outOfStocksCount
+      ) : (
+        <Loader2 className='animate-spin' />
+      ),
+      icon: DollarSign,
+      trend: { value: 10, isPositive: false },
+      color: 'red',
+    },
+  ];
   return (
     <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3'>
       {stats.map((stat: any, idx: number) => {

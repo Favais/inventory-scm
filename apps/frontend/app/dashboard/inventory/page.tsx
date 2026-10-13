@@ -11,7 +11,6 @@ import { useWarehouses } from '@/features/warehouse/hooks/useWarehouse';
 import { nairaFormatCurrency } from '@/lib/utils/formatCurrency';
 import { TagIcon, Warehouse } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import React from 'react';
 
 const InventoryPage = () => {
   const searchParams = useSearchParams();

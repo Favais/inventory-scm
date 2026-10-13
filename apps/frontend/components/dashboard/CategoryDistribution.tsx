@@ -1,16 +1,5 @@
 import { useInventoryStats } from '@/features/inventory/hooks/useInventoryStats';
-import { cn } from '@/lib/utils';
-import { getCategoryColor } from '@/lib/utils/categoryColors';
-import React from 'react';
-import {
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-} from 'recharts';
-import { ca } from 'zod/locales';
+import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 
 const stockData = [
   { name: 'Fiction', value: 420 },
@@ -111,7 +100,6 @@ const CategoryDistribution = () => {
         <div className='space-y-3'>
           {categoryData?.map((item, index) => {
             // const sales = salesData.find((s) => s.name === item.name);
-            console.log(CATEGORY_COLORS[index % CATEGORY_COLORS.length]);
 
             return (
               <div

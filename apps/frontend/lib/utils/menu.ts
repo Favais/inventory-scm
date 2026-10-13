@@ -39,7 +39,7 @@ export const navItems = [
   {
     label: 'Warehouse',
     icon: CirclePile,
-    href: '/warehouse',
+    href: '/dashboard/warehouse',
     subItems: [
       {
         label: 'All Warehouses',

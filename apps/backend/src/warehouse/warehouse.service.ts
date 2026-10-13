@@ -75,6 +75,16 @@ export class WarehouseService {
     const warehouses = await this.prisma.warehouse.findMany({
       where,
       orderBy: { createdAt: 'desc' },
+      include: {
+        manager: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+      },
     });
 
     return warehouses;

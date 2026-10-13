@@ -17,7 +17,6 @@ const Search = ({
   placeholder?: string;
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const searchParams = useSearchParams();
   const { updateFilters } = useProductFilters();
   const inputRef = useRef<HTMLInputElement>(null);
 

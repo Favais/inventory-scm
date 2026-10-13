@@ -461,8 +461,10 @@ export class InventoryService {
         id: { in: categoryIds },
       },
     });
+    console.log(categories);
 
     const categoryMap = new Map(categories.map((cat) => [cat.id, cat.name]));
+    console.log(categoryMap);
 
     return result.map((item) => ({
       categoryId: item.categoryId,

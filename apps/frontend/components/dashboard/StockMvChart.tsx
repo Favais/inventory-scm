@@ -8,10 +8,6 @@ import {
   YAxis,
 } from 'recharts';
 import {
-  RechartsDevtools,
-  RECHARTS_DEVTOOLS_PORTAL_ID,
-} from '@recharts/devtools';
-import {
   Select,
   SelectContent,
   SelectItem,

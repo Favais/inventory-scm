@@ -1,7 +1,7 @@
 'use client';
 import AddProduct from '@/features/products/components/AddProduct';
 import Search from '@/components/dashboard/Search';
-import { ProductsColumns, Product } from '@/components/tables/columns';
+import { ProductsColumns } from '@/components/tables/columns';
 import DataTable from '@/components/tables/DataTable';
 import Filter from '@/components/tables/Filter';
 import {
@@ -9,13 +9,10 @@ import {
   useProductSorting,
 } from '@/features/products/hooks/useProductFilters';
 import useProducts from '@/features/products/hooks/useProducts';
-import buildSearchParams from '@/lib/utils/buildSearchParams';
 import {
   getCoreRowModel,
-  getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
   useReactTable,
 } from '@tanstack/react-table';
 import { useSearchParams } from 'next/navigation';

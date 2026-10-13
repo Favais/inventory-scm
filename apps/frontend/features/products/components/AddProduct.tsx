@@ -143,7 +143,6 @@ const AddProduct = () => {
                   </p>
                 )}
               </Field>
-              {/* <Separator className='' /> */}
               <div className='grid grid-cols-2 gap-2'>
                 <Field>
                   <FieldLabel htmlFor='product-category'>Category</FieldLabel>
@@ -198,7 +197,6 @@ const AddProduct = () => {
                   />
                 </Field>
               </div>
-              {/* <Separator className='' /> */}
               <div className='grid grid-cols-3 gap-2'>
                 <Field className='relative'>
                   <FieldLabel htmlFor='unit-price'>Unit Price</FieldLabel>
