@@ -2,6 +2,7 @@
 
 import Search from '@/components/dashboard/Search';
 import DataTable from '@/components/tables/DataTable';
+import AddWarehouse from '@/features/warehouse/components/AddWarehouse';
 import { warehouseColumns } from '@/features/warehouse/components/warehouseColumns';
 import { useWarehouses } from '@/features/warehouse/hooks/useWarehouse';
 import {
@@ -11,10 +12,11 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table';
-import React from 'react';
+import React, { useState } from 'react';
 
 const Page = () => {
   const { data: warehouses, isLoading } = useWarehouses();
+  const [search, setSearch] = useState('');
   console.log(warehouses);
 
   const warehouseTable = useReactTable({
@@ -24,18 +26,28 @@ const Page = () => {
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    state: { globalFilter: search },
   });
 
   return (
     <div className='p-2'>
       <div className='flex justify-between p-2'>
         <h1 className='text-2xl'>Warehouse</h1>
-        <div>
-          <Search />
+        <div className='flex gap-2'>
+          <Search
+            search={search}
+            setSearch={setSearch}
+            placeholder='Search warehouses'
+          />
+          <AddWarehouse />
         </div>
       </div>
       <div className='bg-white p-2 rounded-2xl'>
-        <DataTable table={warehouseTable} columns={warehouseColumns} />
+        <DataTable
+          table={warehouseTable}
+          columns={warehouseColumns}
+          isLoading={isLoading}
+        />
       </div>
     </div>
   );

@@ -43,7 +43,7 @@ export const navItems = [
     subItems: [
       {
         label: 'All Warehouses',
-        href: '/warehouse/all',
+        href: '/dashboard/warehouse',
       },
       {
         label: 'Stock Transfers',

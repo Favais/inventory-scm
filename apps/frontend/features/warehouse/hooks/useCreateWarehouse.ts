@@ -1,7 +1,8 @@
 import api from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
 
-const createWarehouse = async (data: {
+export interface CreateWarehouseInput {
   code: string;
   name: string;
   address: string;
@@ -10,15 +11,19 @@ const createWarehouse = async (data: {
   country: string;
   postalCode: string;
   managerId: string;
-}) => {
+}
+
+const createWarehouse = async (data: CreateWarehouseInput) => {
   try {
     const res = await api.post('/warehouses', data);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error creating warehouse:', err);
-    console.log(err.response?.data);
+    const message = axios.isAxiosError<{ message?: string }>(err)
+      ? err.response?.data?.message
+      : undefined;
     throw new Error(
-      err.response?.data?.message || 'Failed to create warehouse',
+      message || 'Failed to create warehouse',
     );
   }
 };
