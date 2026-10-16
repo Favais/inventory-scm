@@ -20,30 +20,30 @@ export const navItems = [
   {
     label: 'Inventory',
     icon: Box,
-    href: '/dashboard/inventory',
+    href: '/inventory',
     subItems: [
       {
         label: 'Products',
-        href: '/dashboard/inventory/products',
+        href: '/inventory/products',
       },
       {
         label: 'Categories',
-        href: '/dashboard/inventory/categories',
+        href: '/inventory/categories',
       },
       {
         label: ' Stock Levels',
-        href: '/dashboard/inventory/stock-levels',
+        href: '/inventory/stock-levels',
       },
     ],
   },
   {
     label: 'Warehouse',
     icon: CirclePile,
-    href: '/dashboard/warehouse',
+    href: '/warehouse',
     subItems: [
       {
         label: 'All Warehouses',
-        href: '/dashboard/warehouse',
+        href: '/warehouse',
       },
       {
         label: 'Stock Transfers',

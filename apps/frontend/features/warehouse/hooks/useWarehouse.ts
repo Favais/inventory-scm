@@ -1,14 +1,19 @@
 import api from '@/lib/api';
+import axios from 'axios';
 import { useQuery } from '@tanstack/react-query';
+import { Warehouse } from '@/types/warehouse.types';
 
-const getWarehouses = async () => {
+const getWarehouses = async (): Promise<Warehouse[]> => {
   try {
-    const res = await api.get('/warehouses');
+    const res = await api.get<Warehouse[]>('/warehouses');
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error(err);
+    const message = axios.isAxiosError<{ message?: string }>(err)
+      ? err.response?.data?.message
+      : undefined;
     throw new Error(
-      err.response?.data?.message || 'Failed to fetch warehouses',
+      message || 'Failed to fetch warehouses',
     );
   }
 };

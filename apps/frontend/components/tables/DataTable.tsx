@@ -3,7 +3,6 @@ import {
   flexRender,
   Table as TanStackTable,
 } from '@tanstack/react-table';
-import React, { useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -14,27 +13,40 @@ import {
 } from '../ui/table';
 import { Button } from '../ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import PageLoader from '../Loader';
-import { useProductFilters } from '@/features/products/hooks/useProductFilters';
-import { set } from 'zod';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   table: TanStackTable<TData>;
   isLoading?: boolean;
+  page?: number;
+  onPageChange?: (page: number) => void;
+  hasNextPage?: boolean;
 }
 
 const DataTable = <TData, TValue>({
   columns,
   table,
   isLoading,
+  page,
+  onPageChange,
+  hasNextPage = true,
 }: DataTableProps<TData, TValue>) => {
-  const [pageIndex, setPageIndex] = React.useState(1);
-  const { updateFilters, filters } = useProductFilters();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentPage = page ?? Number(searchParams.get('page') || 1);
 
-  useEffect(() => {
-    updateFilters({ page: pageIndex });
-  }, [pageIndex, updateFilters]);
+  const changePage = (nextPage: number) => {
+    if (onPageChange) {
+      onPageChange(nextPage);
+    } else {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('page', String(nextPage));
+      router.replace(`${pathname}?${params.toString()}`);
+    }
+  };
+
   return (
     <div className='flex flex-col rounded-md h-full min-h-0 min-w-0 overflow-hidden'>
       <div className='flex-1 min-h-0 overflow-auto'>
@@ -108,16 +120,16 @@ const DataTable = <TData, TValue>({
         <Button
           variant='outline'
           size='xs'
-          onClick={() => setPageIndex((prev) => prev - 1)}
-          disabled={pageIndex <= 1}
+          onClick={() => changePage(currentPage - 1)}
+          disabled={currentPage <= 1}
         >
           Previous
         </Button>
         <Button
           variant='outline'
           size='xs'
-          onClick={() => setPageIndex((prev) => prev + 1)}
-          // disabled={pageIndex >= filters.page - 1}
+          onClick={() => changePage(currentPage + 1)}
+          disabled={!hasNextPage}
         >
           Next
         </Button>

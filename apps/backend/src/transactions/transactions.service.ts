@@ -128,6 +128,12 @@ export class TransactionsService {
         createdAt: true,
         performedBy: true,
         sourceWarehouseId: true,
+        sourceWarehouse: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         destinationWarehouse: {
           select: {
             id: true,
