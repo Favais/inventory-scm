@@ -50,7 +50,7 @@ const DataTable = <TData, TValue>({
   return (
     <div className='flex flex-col rounded-md h-full min-h-0 min-w-0 overflow-hidden'>
       <div className='flex-1 min-h-0 overflow-auto'>
-        <Table>
+        <Table className='h-full min-h-0 min-w-0'>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

@@ -14,6 +14,7 @@ import { RolesGuard } from './auth/guards/roles.guard.js';
 import { InventoryModule } from './inventory/inventory.module.js';
 import { TransactionsModule } from './transactions/transactions.module.js';
 import { WarehouseModule } from './warehouse/warehouse.module.js';
+import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { WarehouseModule } from './warehouse/warehouse.module.js';
     InventoryModule,
     TransactionsModule,
     WarehouseModule,
+    PurchaseOrdersModule,
   ],
   controllers: [AppController],
   providers: [

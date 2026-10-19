@@ -13,6 +13,8 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import Search from './Search';
+import { transactionColumns } from '@/features/transactions/components/transactionColumns';
+import { useTransactions } from '@/features/transactions/hooks/useTransactions';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -20,9 +22,7 @@ interface DataTableProps<TData, TValue> {
 }
 
 const RecentActivity = () => {
-  const [globalFilter, setGlobalFilter] = useState('');
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-
+  const { data: transactions, isLoading, isError, error } = useTransactions('');
   const orderFilters = [
     {
       id: 'orderStatus',
@@ -145,36 +145,14 @@ const RecentActivity = () => {
   };
 
   const table = useReactTable({
-    data,
-    columns,
+    columns: transactionColumns,
+    data: transactions ?? [],
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    globalFilterFn: 'includesString',
-    filterFns: {
-      dateRange: dateRangeFilterFn,
-    },
-    state: {
-      sorting,
-      globalFilter,
-    },
   });
   return (
     <div className='bg-white rounded-lg shadow'>
       <div className='flex justify-between items-center rounded-t-lg p-2'>
         <h2 className='p-2'>Recent Activities</h2>
-        {/* <div className=''>
-          <Tabs defaultValue='purchase' className=''>
-            <TabsList className='w-full'>
-              <TabsTrigger value='purchase'>Purchase Order</TabsTrigger>
-              <TabsTrigger value='supply'>Supply Order</TabsTrigger>
-              <TabsTrigger value='stock'>Stock Transfer</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div> */}
         <div className='flex'>
           {/* <Search
             SearchValue={globalFilter}
@@ -184,7 +162,7 @@ const RecentActivity = () => {
           {/* <Filter table={table} filters={orderFilters} /> */}
         </div>
       </div>
-      <DataTable columns={RecentActivityColumn} table={table} />
+      <DataTable columns={transactionColumns} table={table} />
     </div>
   );
 };

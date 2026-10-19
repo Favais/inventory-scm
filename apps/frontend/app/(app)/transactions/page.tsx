@@ -35,6 +35,7 @@ const TransactionsPage = () => {
     error,
   } = useTransactions(query);
   const { data: warehouses } = useWarehouses();
+  console.log(transactions);
 
   const filters = useMemo<TransactionFilters>(
     () => ({
