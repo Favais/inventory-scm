@@ -4,12 +4,15 @@ import { PurchaseOrdersService } from './purchase-orders.service.js';
 
 describe('PurchaseOrdersController', () => {
   let controller: PurchaseOrdersController;
-  let service: jest.Mocked<Pick<PurchaseOrdersService, 'create' | 'receive'>>;
+  let service: jest.Mocked<
+    Pick<PurchaseOrdersService, 'create' | 'receive' | 'approve'>
+  >;
 
   beforeEach(() => {
     service = {
       create: jest.fn(),
       receive: jest.fn(),
+      approve: jest.fn(),
     };
     controller = new PurchaseOrdersController(
       service as unknown as PurchaseOrdersService,
@@ -40,5 +43,19 @@ describe('PurchaseOrdersController', () => {
       controller.receive('po-1', dto, { id: 'receiver-1' }),
     ).resolves.toEqual({ purchaseOrder: { id: 'po-1' } });
     expect(service.receive).toHaveBeenCalledWith('po-1', dto, 'receiver-1');
+  });
+
+  it('passes the approval comment and authenticated approver to the service', async () => {
+    const dto = { comment: 'Reviewed pricing' };
+    service.approve.mockResolvedValue({ id: 'po-1' } as never);
+
+    await expect(
+      controller.approve('po-1', dto, { id: 'manager-1' }),
+    ).resolves.toEqual({ id: 'po-1' });
+    expect(service.approve).toHaveBeenCalledWith(
+      'po-1',
+      'manager-1',
+      'Reviewed pricing',
+    );
   });
 });

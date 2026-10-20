@@ -35,6 +35,15 @@ const purchaseOrderInclude = {
 export class PurchaseOrdersService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async findOptions() {
+    const suppliers = await this.prisma.supplier.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true, code: true },
+      orderBy: { name: 'asc' },
+    });
+    return { suppliers };
+  }
+
   async create(dto: CreatePurchaseOrderDto, userId: string) {
     this.validateUniqueProducts(dto.items);
 
@@ -77,6 +86,24 @@ export class PurchaseOrdersService {
       supplierId: query.supplierId,
       warehouseId: query.warehouseId,
     };
+    if (query.search?.trim()) {
+      where.OR = [
+        {
+          poNumber: {
+            contains: query.search.trim(),
+            mode: 'insensitive',
+          },
+        },
+        {
+          supplier: {
+            name: {
+              contains: query.search.trim(),
+              mode: 'insensitive',
+            },
+          },
+        },
+      ];
+    }
 
     const [data, total] = await Promise.all([
       this.prisma.purchaseOrder.findMany({
@@ -221,12 +248,13 @@ export class PurchaseOrdersService {
     return this.findOne(id);
   }
 
-  async approve(id: string, approverId: string) {
+  async approve(id: string, approverId: string, comment?: string) {
     const result = await this.prisma.purchaseOrder.updateMany({
       where: { id, status: PurchaseOrderStatus.PENDING },
       data: {
         status: PurchaseOrderStatus.APPROVED,
         approvedBy: approverId,
+        approvalComment: comment,
       },
     });
     if (result.count === 0) {

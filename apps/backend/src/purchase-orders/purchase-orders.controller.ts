@@ -11,6 +11,7 @@ import {
 import { UserRole } from '@prisma/client';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
+import { ApprovePurchaseOrderDto } from './dto/approve-purchase-order.dto.js';
 import { CreatePurchaseOrderDto } from './dto/create-purchase-order.dto.js';
 import { CreatePurchaseOrderItemDto } from './dto/create-purchase-order-item.dto.js';
 import { ReceivePurchaseOrderDto } from './dto/receive-purchase-order.dto.js';
@@ -40,6 +41,12 @@ export class PurchaseOrdersController {
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.CLERK, UserRole.VIEWER)
   findAll(@Query() query: SearchPurchaseOrdersDto) {
     return this.purchaseOrdersService.findAll(query);
+  }
+
+  @Get('options')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.CLERK, UserRole.VIEWER)
+  findOptions() {
+    return this.purchaseOrdersService.findOptions();
   }
 
   @Get(':id')
@@ -90,8 +97,12 @@ export class PurchaseOrdersController {
 
   @Post(':id/approve')
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
-  approve(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
-    return this.purchaseOrdersService.approve(id, user.id);
+  approve(
+    @Param('id') id: string,
+    @Body() dto: ApprovePurchaseOrderDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.purchaseOrdersService.approve(id, user.id, dto.comment);
   }
 
   @Post(':id/receive')

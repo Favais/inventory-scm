@@ -69,14 +69,15 @@ describe('PurchaseOrdersService', () => {
       .mockResolvedValue({ count: 1 } as never);
     jest.spyOn(service, 'findOne').mockResolvedValue(approved as never);
 
-    await expect(service.approve('po-1', 'manager-1')).resolves.toEqual(
-      approved,
-    );
+    await expect(
+      service.approve('po-1', 'manager-1', 'Reviewed terms'),
+    ).resolves.toEqual(approved);
     expect(updateMany).toHaveBeenCalledWith({
       where: { id: 'po-1', status: PurchaseOrderStatus.PENDING },
       data: {
         status: PurchaseOrderStatus.APPROVED,
         approvedBy: 'manager-1',
+        approvalComment: 'Reviewed terms',
       },
     });
   });
