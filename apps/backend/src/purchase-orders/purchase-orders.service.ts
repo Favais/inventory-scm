@@ -19,6 +19,10 @@ import { SearchPurchaseOrdersDto } from './dto/search-purchase-orders.dto.js';
 import { UpdatePurchaseOrderDto } from './dto/update-purchase-order.dto.js';
 import { UpdatePurchaseOrderItemDto } from './dto/update-purchase-order-item.dto.js';
 
+/**
+ * Shared relation projection used when returning purchase orders.
+ * It provides supplier, warehouse, creator, approver, item, and product context.
+ */
 const purchaseOrderInclude = {
   supplier: true,
   warehouse: true,
@@ -31,10 +35,14 @@ const purchaseOrderInclude = {
   items: { include: { product: true } },
 } satisfies Prisma.PurchaseOrderInclude;
 
+/**
+ * Manages purchase order lifecycle, line items, approvals, and goods receipt.
+ */
 @Injectable()
 export class PurchaseOrdersService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Return the active suppliers available when creating a purchase order. */
   async findOptions() {
     const suppliers = await this.prisma.supplier.findMany({
       where: { isActive: true },
@@ -44,6 +52,7 @@ export class PurchaseOrdersService {
     return { suppliers };
   }
 
+  /** Create a draft purchase order and validate all supplied references atomically. */
   async create(dto: CreatePurchaseOrderDto, userId: string) {
     this.validateUniqueProducts(dto.items);
 
@@ -78,6 +87,7 @@ export class PurchaseOrdersService {
     });
   }
 
+  /** List purchase orders with optional filters and pagination. */
   async findAll(query: SearchPurchaseOrdersDto) {
     const page = query.page || 1;
     const limit = query.limit || 20;
@@ -119,6 +129,7 @@ export class PurchaseOrdersService {
     return { data, total, page, limit };
   }
 
+  /** Find one purchase order or throw an error when it does not exist. */
   async findOne(id: string) {
     const purchaseOrder = await this.prisma.purchaseOrder.findUnique({
       where: { id },
@@ -130,6 +141,7 @@ export class PurchaseOrdersService {
     return purchaseOrder;
   }
 
+  /** Update supplier, warehouse, delivery, or notes for a draft purchase order. */
   async update(id: string, dto: UpdatePurchaseOrderDto) {
     const purchaseOrder = await this.findOne(id);
     this.assertDraft(purchaseOrder.status);
@@ -155,6 +167,7 @@ export class PurchaseOrdersService {
     });
   }
 
+  /** Delete a purchase order only while it remains in draft status. */
   async remove(id: string) {
     const purchaseOrder = await this.findOne(id);
     this.assertDraft(purchaseOrder.status);
@@ -162,6 +175,7 @@ export class PurchaseOrdersService {
     return { message: 'Draft purchase order deleted successfully' };
   }
 
+  /** Add a unique line item to a draft purchase order and recalculate its total. */
   async addItem(id: string, dto: CreatePurchaseOrderItemDto) {
     const purchaseOrder = await this.findOne(id);
     this.assertDraft(purchaseOrder.status);
@@ -187,6 +201,7 @@ export class PurchaseOrdersService {
     });
   }
 
+  /** Update a draft line item's quantity or unit price and recalculate totals. */
   async updateItem(
     id: string,
     itemId: string,
@@ -217,6 +232,7 @@ export class PurchaseOrdersService {
     return this.findOne(id);
   }
 
+  /** Remove a line item from a draft purchase order and recalculate its total. */
   async removeItem(id: string, itemId: string) {
     const purchaseOrder = await this.findOne(id);
     this.assertDraft(purchaseOrder.status);
@@ -231,6 +247,7 @@ export class PurchaseOrdersService {
     return this.findOne(id);
   }
 
+  /** Move a draft purchase order with line items into pending status. */
   async submit(id: string) {
     const purchaseOrder = await this.findOne(id);
     this.assertDraft(purchaseOrder.status);
@@ -248,6 +265,7 @@ export class PurchaseOrdersService {
     return this.findOne(id);
   }
 
+  /** Approve a pending purchase order and record the approver's comment. */
   async approve(id: string, approverId: string, comment?: string) {
     const result = await this.prisma.purchaseOrder.updateMany({
       where: { id, status: PurchaseOrderStatus.PENDING },
@@ -266,6 +284,10 @@ export class PurchaseOrdersService {
     return this.findOne(id);
   }
 
+  /**
+   * Receive approved goods, update purchase order quantities, inventory, and stock transactions.
+   * The operation uses a serializable transaction to prevent concurrent receipt from overcommitting stock.
+   */
   async receive(id: string, dto: ReceivePurchaseOrderDto, userId: string) {
     this.validateUniqueReceiptItems(dto);
 
@@ -428,6 +450,7 @@ export class PurchaseOrdersService {
     );
   }
 
+  /** Confirm a purchase order exists and return a not-found error when it does not. */
   private async ensureExists(id: string) {
     const exists = await this.prisma.purchaseOrder.findUnique({
       where: { id },
@@ -438,6 +461,7 @@ export class PurchaseOrdersService {
     }
   }
 
+  /** Verify that both the supplier and destination warehouse exist. */
   private async assertSupplierAndWarehouse(
     supplierId: string,
     warehouseId: string,
@@ -461,6 +485,7 @@ export class PurchaseOrdersService {
     }
   }
 
+  /** Verify that every referenced product exists. */
   private async assertProducts(
     items: CreatePurchaseOrderItemDto[],
     tx: Prisma.TransactionClient,
@@ -475,6 +500,7 @@ export class PurchaseOrdersService {
     }
   }
 
+  /** Recalculate the purchase order total from all current line item totals. */
   private async recalculateTotal(
     purchaseOrderId: string,
     tx: Prisma.TransactionClient,
@@ -493,6 +519,7 @@ export class PurchaseOrdersService {
     });
   }
 
+  /** Reject edits or deletion unless the purchase order is still a draft. */
   private assertDraft(status: PurchaseOrderStatus) {
     if (status !== PurchaseOrderStatus.DRAFT) {
       throw new ConflictException(
@@ -501,12 +528,14 @@ export class PurchaseOrdersService {
     }
   }
 
+  /** Require an optimistic update to affect exactly one row. */
   private assertChanged(count: number, message: string) {
     if (count !== 1) {
       throw new ConflictException(message);
     }
   }
 
+  /** Convert an API line item into a purchase order item with calculated totals. */
   private toPurchaseOrderItem(item: CreatePurchaseOrderItemDto) {
     return {
       productId: item.productId,
@@ -517,6 +546,7 @@ export class PurchaseOrdersService {
     };
   }
 
+  /** Sum prepared line items using integer cents to avoid decimal rounding drift. */
   private getTotal(
     items: ReturnType<PurchaseOrdersService['toPurchaseOrderItem']>[],
   ) {
@@ -527,10 +557,12 @@ export class PurchaseOrdersService {
     return totalCents / 100;
   }
 
+  /** Calculate a line total in decimal currency units, rounded to two decimal places. */
   private calculateLineTotal(quantity: number, unitPrice: number) {
     return Math.round(quantity * unitPrice * 100) / 100;
   }
 
+  /** Reject purchase order payloads that contain the same product more than once. */
   private validateUniqueProducts(items: CreatePurchaseOrderItemDto[]) {
     const productIds = items.map((item) => item.productId);
     if (new Set(productIds).size !== productIds.length) {
@@ -540,6 +572,7 @@ export class PurchaseOrdersService {
     }
   }
 
+  /** Reject receipts that contain the same purchase order line item more than once. */
   private validateUniqueReceiptItems(dto: ReceivePurchaseOrderDto) {
     const itemIds = dto.items.map((item) => item.itemId);
     if (new Set(itemIds).size !== itemIds.length) {
@@ -549,6 +582,7 @@ export class PurchaseOrdersService {
     }
   }
 
+  /** Map a quantity and reorder point to the corresponding inventory status. */
   private calculateInventoryStatus(
     quantity: number,
     reorderPoint: number,
@@ -562,6 +596,7 @@ export class PurchaseOrdersService {
     return InventoryStatus.IN_STOCK;
   }
 
+  /** Generate a unique purchase order number using the date and a random suffix. */
   private generatePoNumber() {
     const date = new Date().toISOString().slice(0, 10).replaceAll('-', '');
     return `PO-${date}-${nanoid(6).toUpperCase()}`;

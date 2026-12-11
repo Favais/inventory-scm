@@ -30,9 +30,9 @@ const Page = () => {
   });
 
   return (
-    <div className='p-2'>
+    <div className='flex flex-col h-full min-h-0 p-2'>
       <div className='flex justify-between p-2'>
-        <h1 className='text-2xl'>Warehouse</h1>
+        <h1 className='text-2xl font-semibold'>Warehouse</h1>
         <div className='flex gap-2'>
           <Search
             search={search}
@@ -42,7 +42,7 @@ const Page = () => {
           <AddWarehouse />
         </div>
       </div>
-      <div className='bg-white p-2 rounded-2xl'>
+      <div className='min-h-0 flex-1 bg-white p-2 rounded-2xl'>
         <DataTable
           table={warehouseTable}
           columns={warehouseColumns}

@@ -80,7 +80,7 @@ const ProductsPage = () => {
   return (
     <div className='flex flex-col h-full min-h-0 p-2 '>
       <div className='flex justify-between items-center p-2'>
-        <h1 className='text-2xl'>Products</h1>
+        <h1 className='text-2xl font-semibold'>Products</h1>
         <div className='flex gap-2'>
           <Search
             placeholder='Search products'

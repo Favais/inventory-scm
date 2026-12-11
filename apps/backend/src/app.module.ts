@@ -15,6 +15,8 @@ import { InventoryModule } from './inventory/inventory.module.js';
 import { TransactionsModule } from './transactions/transactions.module.js';
 import { WarehouseModule } from './warehouse/warehouse.module.js';
 import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module.js';
+import { SuppliersModule } from './suppliers/suppliers.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 
 @Module({
   imports: [
@@ -29,6 +31,8 @@ import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module.j
     TransactionsModule,
     WarehouseModule,
     PurchaseOrdersModule,
+    SuppliersModule,
+    ReportsModule,
   ],
   controllers: [AppController],
   providers: [

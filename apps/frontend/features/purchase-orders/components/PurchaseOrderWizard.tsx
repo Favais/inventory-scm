@@ -20,7 +20,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { usePurchaseOrderOptions, useCreatePurchaseOrder } from '../hooks/usePurchaseOrders';
+import {
+  usePurchaseOrderOptions,
+  useCreatePurchaseOrder,
+} from '../hooks/usePurchaseOrders';
 import { useWarehouses } from '@/features/warehouse/hooks/useWarehouse';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -29,6 +32,7 @@ import { PurchaseOrderInput } from '@/types/purchase-order.types';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import useProducts from '@/features/products/hooks/useProducts';
 
 interface ProductListResponse {
   products: Product[];
@@ -57,15 +61,7 @@ const PurchaseOrderWizard = () => {
   const { data: options, isLoading: loadingSuppliers } =
     usePurchaseOrderOptions();
   const { data: warehouses, isLoading: loadingWarehouses } = useWarehouses();
-  const { data: productResponse, isLoading: loadingProducts } = useQuery({
-    queryKey: ['purchase-order-products'],
-    queryFn: async () => {
-      const response = await api.get<ProductListResponse>(
-        '/products?limit=100',
-      );
-      return response.data;
-    },
-  });
+  const { data: productResponse, isLoading: loadingProducts } = useProducts('');
   const createPurchaseOrder = useCreatePurchaseOrder();
   const products = productResponse?.products ?? [];
 
@@ -122,7 +118,9 @@ const PurchaseOrderWizard = () => {
       setOpen(false);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Could not create purchase order',
+        error instanceof Error
+          ? error.message
+          : 'Could not create purchase order',
       );
     }
   };
@@ -166,8 +164,7 @@ const PurchaseOrderWizard = () => {
         <DialogHeader>
           <DialogTitle>Create Purchase Order</DialogTitle>
           <DialogDescription>
-            Step {step} of 3
-            {' · '}
+            Step {step} of 3{' · '}
             {step === 1
               ? 'Order details'
               : step === 2
@@ -184,7 +181,9 @@ const PurchaseOrderWizard = () => {
                 <SelectTrigger id='po-supplier' className='w-full'>
                   <SelectValue
                     placeholder={
-                      loadingSuppliers ? 'Loading suppliers...' : 'Select supplier'
+                      loadingSuppliers
+                        ? 'Loading suppliers...'
+                        : 'Select supplier'
                     }
                   />
                 </SelectTrigger>
@@ -203,7 +202,9 @@ const PurchaseOrderWizard = () => {
               )}
             </Field>
             <Field>
-              <FieldLabel htmlFor='po-warehouse'>Receiving warehouse</FieldLabel>
+              <FieldLabel htmlFor='po-warehouse'>
+                Receiving warehouse
+              </FieldLabel>
               <Select value={warehouseId} onValueChange={setWarehouseId}>
                 <SelectTrigger id='po-warehouse' className='w-full'>
                   <SelectValue
@@ -254,7 +255,9 @@ const PurchaseOrderWizard = () => {
                 <SelectTrigger className='w-full'>
                   <SelectValue
                     placeholder={
-                      loadingProducts ? 'Loading products...' : 'Choose a product'
+                      loadingProducts
+                        ? 'Loading products...'
+                        : 'Choose a product'
                     }
                   />
                 </SelectTrigger>
@@ -378,7 +381,9 @@ const PurchaseOrderWizard = () => {
                 {selectedWarehouse?.name}
               </p>
               <p>
-                <span className='text-muted-foreground'>Expected delivery: </span>
+                <span className='text-muted-foreground'>
+                  Expected delivery:{' '}
+                </span>
                 {expectedDelivery || 'Not specified'}
               </p>
               <p>
