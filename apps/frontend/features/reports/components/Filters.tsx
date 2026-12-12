@@ -1,5 +1,5 @@
-import { ReportProps } from '@/app/(app)/reports-analytics/page';
 import { Input } from '@/components/ui/input';
+import { ReportProps } from '@/types/report.types';
 
 const Filters = ({
   searchParams,

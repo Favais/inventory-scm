@@ -1,16 +1,12 @@
 import React from 'react';
-import Filters, { FiltersProps } from './Filters';
+import Filters from './Filters';
 import Kpis from './Kpis';
 import { ReportType, useReport } from '../hooks/useReports';
 import BarChartReport from './BarChartReport';
 import TableReport from './TableReport';
-import { ReportProps, ReportRow } from '@/app/(app)/reports-analytics/page';
 import { Badge } from '@/components/ui/badge';
 import CategoryDistribution from '@/components/dashboard/CategoryDistribution';
-
-interface InventoryValuationReport {
-  totalValue: number;
-}
+import { ReportProps, ReportRow } from '@/types/report.types';
 
 const InventoryValuationReport = ({
   searchParams,
@@ -50,14 +46,13 @@ const InventoryValuationReport = ({
   }));
 
   const tableColumns = [
-    'SKU',
-    'Product',
-    'Category',
-    'Warehouse',
-    'Quantity',
-    'UnitPrice',
-    'Value',
-    'Status',
+    { label: 'Product', key: 'product' },
+    { label: 'Category', key: 'category' },
+    { label: 'Warehouse', key: 'warehouse' },
+    { label: 'Quantity', key: 'quantity' },
+    { label: 'Unit Price', key: 'unitPrice' },
+    { label: 'Value', key: 'value' },
+    { label: 'Status', key: 'status' },
   ];
 
   const tableData = data.map((row) => ({
@@ -82,13 +77,18 @@ const InventoryValuationReport = ({
         updateParam={updateParam}
         warehouses={warehouses}
         categories={categories}
+        query={query}
       />
       <Kpis kpis={kpis} />
       <div className='grid grid-cols-2 gap-3'>
         <BarChartReport chartData={chartData} />
         <CategoryDistribution />
       </div>
-      <TableReport columns={tableColumns} tableData={tableData} />
+      <TableReport
+        columns={tableColumns}
+        tableData={tableData}
+        isLoading={isLoading}
+      />
     </div>
   );
 };

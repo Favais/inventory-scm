@@ -1,11 +1,12 @@
 import React from 'react';
 import Filters from './Filters';
 import Kpis from './Kpis';
-import { ReportProps } from '@/app/(app)/reports-analytics/page';
 import { useReport } from '../hooks/useReports';
 import LineChartReport from './LineChartReport';
 import TableReport from './TableReport';
-import { date } from 'zod';
+import SpinLoader from '@/components/SpinLoader';
+import StockMvChart from '@/components/dashboard/StockMvChart';
+import { ReportProps } from '@/types/report.types';
 
 const StockMovementReport = ({
   searchParams,
@@ -37,12 +38,12 @@ const StockMovementReport = ({
   ];
 
   const tableColumns = [
-    'Date',
-    'Type',
-    'Reference',
-    'Source',
-    'Destination',
-    'Quantity',
+    { label: 'Date', key: 'date' },
+    { label: 'Type', key: 'type' },
+    { label: 'Reference', key: 'reference' },
+    { label: 'Source', key: 'source' },
+    { label: 'Destination', key: 'destination' },
+    { label: 'Quantity', key: 'quantity' },
   ];
 
   const trend = report?.trend ?? [];
@@ -55,6 +56,14 @@ const StockMovementReport = ({
     destination: row.destinationWarehouse ?? 'N/A',
     quantity: row.quantity,
   }));
+
+  if (isLoading) {
+    return (
+      <div className='flex h-full w-full items-center justify-center'>
+        <SpinLoader />
+      </div>
+    );
+  }
   return (
     <div className='flex flex-col gap-3'>
       <Filters
@@ -62,9 +71,13 @@ const StockMovementReport = ({
         updateParam={updateParam}
         warehouses={warehouses}
         categories={categories}
+        query={query}
       />
       <Kpis kpis={kpis} />
-      <LineChartReport trend={trend} />
+      <div className='grid grid-cols-[2fr_1fr] gap-3'>
+        <LineChartReport trend={trend} />
+        <StockMvChart />
+      </div>
       <TableReport
         columns={tableColumns}
         tableData={tableData}
