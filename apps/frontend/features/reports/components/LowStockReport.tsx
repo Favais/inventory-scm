@@ -30,7 +30,7 @@ const LowStockReport = ({
     },
     {
       label: 'Stockout Rate',
-      value: report?.kpis?.stockoutRate ?? 0,
+      value: report?.kpis?.stockoutRate?.toFixed(1) ?? 0,
     },
   ];
 

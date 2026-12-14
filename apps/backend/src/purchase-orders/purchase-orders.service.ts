@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import {
   InventoryStatus,
+  NotificationType,
   Prisma,
   PurchaseOrderStatus,
   TransactionType,
@@ -18,6 +19,7 @@ import { ReceivePurchaseOrderDto } from './dto/receive-purchase-order.dto.js';
 import { SearchPurchaseOrdersDto } from './dto/search-purchase-orders.dto.js';
 import { UpdatePurchaseOrderDto } from './dto/update-purchase-order.dto.js';
 import { UpdatePurchaseOrderItemDto } from './dto/update-purchase-order-item.dto.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 /**
  * Shared relation projection used when returning purchase orders.
@@ -40,7 +42,10 @@ const purchaseOrderInclude = {
  */
 @Injectable()
 export class PurchaseOrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   /** Return the active suppliers available when creating a purchase order. */
   async findOptions() {
@@ -261,6 +266,12 @@ export class PurchaseOrdersService {
       where: { id, status: PurchaseOrderStatus.DRAFT },
       data: { status: PurchaseOrderStatus.PENDING },
     });
+    await this.notificationsService.notifyRoles(['ADMIN', 'MANAGER'], {
+      type: NotificationType.PO_PENDING_APPROVAL,
+      title: `Purchase Order Pending Approval`,
+      message: `A new purchase order ${purchaseOrder.poNumber} is pending your approval.`,
+      link: 'orders/' + id,
+    });
     this.assertChanged(result.count, 'Purchase order is no longer a draft');
     return this.findOne(id);
   }
@@ -281,7 +292,16 @@ export class PurchaseOrdersService {
         'Only pending purchase orders can be approved',
       );
     }
-    return this.findOne(id);
+
+    const approvedPo = await this.findOne(id);
+
+    await this.notificationsService.notifyRoles(['ADMIN', 'MANAGER'], {
+      type: NotificationType.PO_APPROVED,
+      title: 'Purchase Order Approved',
+      message: `Purchase order ${approvedPo.poNumber} has been approved by ${approvedPo.approver?.firstName}`,
+      link: `/orders/${id}`,
+    });
+    return approvedPo;
   }
 
   /**
@@ -291,7 +311,7 @@ export class PurchaseOrdersService {
   async receive(id: string, dto: ReceivePurchaseOrderDto, userId: string) {
     this.validateUniqueReceiptItems(dto);
 
-    return this.prisma.$transaction(
+    const result = await this.prisma.$transaction(
       async (tx) => {
         const purchaseOrder = await tx.purchaseOrder.findUnique({
           where: { id },
@@ -446,8 +466,24 @@ export class PurchaseOrdersService {
           receiptTransaction,
         };
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        maxWait: 5000,
+        timeout: 10000,
+      },
     );
+
+    try {
+      await this.notificationsService.notifyRoles(['ADMIN', 'MANAGER'], {
+        type: NotificationType.PO_RECEIVED,
+        title: 'Purchase Order Received',
+        message: `Purchase order ${result.purchaseOrder.poNumber} has been received.`,
+        link: `/orders/${result.purchaseOrder.id}`,
+      });
+    } catch (error) {
+      console.error('Failed to send notification:', error);
+    }
+    return result;
   }
 
   /** Confirm a purchase order exists and return a not-found error when it does not. */

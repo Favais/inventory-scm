@@ -7,6 +7,7 @@ import TableReport from './TableReport';
 import { Badge } from '@/components/ui/badge';
 import CategoryDistribution from '@/components/dashboard/CategoryDistribution';
 import { ReportProps, ReportRow } from '@/types/report.types';
+import { nairaFormatCurrency } from '@/lib/utils/formatCurrency';
 
 const InventoryValuationReport = ({
   searchParams,
@@ -24,7 +25,7 @@ const InventoryValuationReport = ({
   const kpis = [
     {
       label: 'Total Inventory Value',
-      value: report?.kpis?.totalValue ?? 0,
+      value: nairaFormatCurrency(report?.kpis?.totalValue ?? 0),
     },
     {
       label: 'Inventory Items',

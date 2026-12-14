@@ -1,9 +1,11 @@
-import React from 'react';
+'use client';
 import { SidebarTrigger } from '../ui/sidebar';
 import NavBreadcrumb from './NavBreadcrumb';
 import Search from './Search';
 import { Button } from '../ui/button';
 import { Bell } from 'lucide-react';
+import { useUnreadCount } from '@/features/notification/hooks/useNotifications';
+import NotificationBell from '@/features/notification/component/NotificationBell';
 
 const DashboardHeader = () => {
   const todayDate = new Date().toLocaleDateString('en-US', {
@@ -12,6 +14,7 @@ const DashboardHeader = () => {
     day: 'numeric',
     year: 'numeric',
   });
+
   return (
     <div className='flex items-center justify-between bg-white p-2 rounded-2xl m-2'>
       <div className='flex items-center'>
@@ -23,9 +26,7 @@ const DashboardHeader = () => {
       </div>
       <div className='flex items-center'>
         {/* <Search /> */}
-        <Button variant='outline' className='ml-4'>
-          <Bell />
-        </Button>
+        <NotificationBell />
       </div>
     </div>
   );

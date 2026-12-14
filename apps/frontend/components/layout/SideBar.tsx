@@ -35,12 +35,14 @@ import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import useLogout from '@/hooks/useLogout';
 import SidebarHeaderSkeleton from '../dashboard/SidebarHeaderSkeleton';
+import { useUnreadCount } from '@/features/notification/hooks/useNotifications';
 
 const SideBar = () => {
   const { user } = useAppSelector((state) => state.auth);
   const { logout, error } = useLogout();
   const { open, state } = useSidebar();
   const pathname = usePathname();
+  const { data: unreadCount } = useUnreadCount();
 
   const isRouteActive = (pathname: string, href: string, exact = false) => {
     if (exact) return pathname === href;
@@ -188,18 +190,35 @@ const SideBar = () => {
           <SidebarGroupLabel>Others</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {otherNavItems.map((item) => (
-                <Link key={item.label} href={item.href} passHref>
-                  <SidebarMenuItem className='cursor-pointer'>
-                    <SidebarMenuButton
-                      className={`hover:bg-accent-foreground/10 w-full ${pathname === item.href ? 'bg-accent' : ''}`}
-                    >
-                      {item.icon && <item.icon className='mr-2' />}
-                      {item.label}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </Link>
-              ))}
+              {otherNavItems.map((item) => {
+                const badgeCount = (badgeKey) => {
+                  switch (badgeKey) {
+                    case 'alerts':
+                      return unreadCount ?? 0;
+                      break;
+                    default:
+                      return 0;
+                  }
+                };
+
+                return (
+                  <Link key={item.label} href={item.href} passHref>
+                    <SidebarMenuItem className='cursor-pointer'>
+                      <SidebarMenuButton
+                        className={`hover:bg-accent-foreground/10 w-full ${pathname === item.href ? 'bg-accent' : ''}`}
+                      >
+                        {item.icon && <item.icon className='mr-2' />}
+                        {item.label}
+                        {item.badgeKey && (
+                          <span className='ml-auto bg-red-500 text-white rounded-full px-2 py-0.5 text-xs'>
+                            {badgeCount(item.badgeKey)}
+                          </span>
+                        )}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </Link>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

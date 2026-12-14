@@ -78,6 +78,7 @@ export const otherNavItems = [
     label: 'Alerts',
     icon: Bell,
     href: '/alerts',
+    badgeKey: 'alerts',
   },
   {
     label: 'User Management',

@@ -30,6 +30,7 @@ model User {
   createdBy         User?              @relation("UserCreator", fields: [createdById], references: [id])
   createdUsers      User[]             @relation("UserCreator")
   managedWarehouses Warehouse[]
+  notifications     Notification[]
 
   @@map("users")
 }
@@ -208,18 +209,18 @@ model PurchaseOrder {
 }
 
 model PurchaseOrderItem {
-  id               String        @id @default(uuid())
-  purchaseOrderId  String        @map("purchase_order_id")
-  productId        String        @map("product_id")
-  quantityOrdered  Int           @map("quantity_ordered")
-  quantityReceived Int           @default(0) @map("quantity_received")
-  quantityBackordered Int        @default(0) @map("quantity_backordered")
-  unitPrice        Decimal       @db.Decimal(10, 2)
-  totalPrice       Decimal       @db.Decimal(12, 2)
-  createdAt        DateTime      @default(now()) @map("created_at")
-  updatedAt        DateTime      @updatedAt @map("updated_at")
-  product          Product       @relation(fields: [productId], references: [id])
-  purchaseOrder    PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  id                  String        @id @default(uuid())
+  purchaseOrderId     String        @map("purchase_order_id")
+  productId           String        @map("product_id")
+  quantityOrdered     Int           @map("quantity_ordered")
+  quantityReceived    Int           @default(0) @map("quantity_received")
+  quantityBackordered Int           @default(0) @map("quantity_backordered")
+  unitPrice           Decimal       @db.Decimal(10, 2)
+  totalPrice          Decimal       @db.Decimal(12, 2)
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+  product             Product       @relation(fields: [productId], references: [id])
+  purchaseOrder       PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
 
   @@index([purchaseOrderId])
   @@index([productId])
@@ -241,6 +242,33 @@ model Supplier {
   purchaseOrders PurchaseOrder[]
 
   @@map("suppliers")
+}
+
+enum NotificationType {
+  LOW_STOCK
+  OUT_OF_STOCK
+  TRANSACTION
+  TRANSFER
+  PO_PENDING_APPROVAL
+  PO_APPROVED
+  PO_RECEIVED
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  type      NotificationType
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
 }
 
 model AuditLog {
