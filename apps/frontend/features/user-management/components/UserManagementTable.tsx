@@ -55,7 +55,7 @@ export const UserManagementTable = memo(function UserManagementTable({
   onViewCapabilities,
 }: UserManagementTableProps) {
   return (
-    <Card className='min-h-0 bg-white text-black'>
+    <Card className='min-h-0 text-black'>
       <CardContent className='p-0'>
         {error ? (
           <p role='alert' className='p-6 text-sm text-red-600'>

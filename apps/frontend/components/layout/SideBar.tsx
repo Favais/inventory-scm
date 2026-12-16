@@ -60,11 +60,12 @@ const SideBar = () => {
       isRouteActive(pathname, subItem.href),
     );
   };
+
   return (
     <Sidebar collapsible='icon'>
       <SidebarHeader>
         <div
-          className={`bg-card text-white rounded-md border border-muted-foreground/50 ${state === 'expanded' ? 'w-full px-2 py-2' : 'bg-transparent border-none'} transition-all duration-300 ease-in-out`}
+          className={`bg-[#808F85] text-white rounded-md border border-muted-foreground/50 ${state === 'expanded' ? 'w-full px-2 py-2' : 'bg-transparent border-none'} transition-all duration-300 ease-in-out`}
         >
           {user ? (
             <div className='flex justify-between items-center'>
@@ -80,8 +81,7 @@ const SideBar = () => {
                 <SidebarMenuItem>
                   {open && (
                     <div>
-                      <p className='text-sm'>[Company Name]</p>
-                      <p className='text-sm'>
+                      <p className=' font-semibold'>
                         {user?.firstName} {user?.lastName}
                       </p>
                       <p className='text-xs text-muted'>{user?.role}</p>

@@ -28,6 +28,7 @@ import { CurrentUser } from './decorators/current-user.decorator.js';
 import type { Response, Request } from 'express';
 import { SessionService } from '../session/session.service.js';
 import { PasswordResetService } from './password-reset/password-reset.service.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 import {
   RequestPasswordResetDto,
   ResetPasswordDto,
@@ -204,6 +205,19 @@ export class AuthController {
     },
   ) {
     return user;
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  async changePassword(
+    @CurrentUser() user: { id: string },
+    @Body() dto: ChangePasswordDto,
+  ) {
+    return this.authService.changePassword(
+      user.id,
+      dto.currentPassword,
+      dto.newPassword,
+    );
   }
 
   // ===== PASSWORD RESET ENDPOINTS =====

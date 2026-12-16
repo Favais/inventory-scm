@@ -1,5 +1,3 @@
-import ComingSoon from '@/components/dashboard/ComingSoon';
-
-const SettingsPage = () => <ComingSoon title='Settings' />;
+import SettingsPage from '@/features/settings/SettingsPage';
 
 export default SettingsPage;
