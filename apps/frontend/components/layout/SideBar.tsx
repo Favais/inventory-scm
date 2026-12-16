@@ -97,10 +97,12 @@ const SideBar = () => {
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className='w-full'>
-                  <DropdownMenuItem className='whitespace-nowr'>
-                    [Company Name 2]
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>[Company Name 3]</DropdownMenuItem>
+                  {user?.managedWarehouse?.length > 0 &&
+                    user?.managedWarehouse?.map((warehouse, idx) => (
+                      <DropdownMenuItem key={idx}>
+                        {warehouse.name}
+                      </DropdownMenuItem>
+                    ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>

@@ -23,12 +23,17 @@ export const loginThunk = createAsyncThunk<
       data.rememberMe,
     );
     return response.data;
-  } catch (error: any) {
+  } catch (error) {
+    const responseMessage = (error as AxiosError<{ message?: string | string[] }>)
+      .response?.data?.message;
+    const message = Array.isArray(responseMessage)
+      ? responseMessage.join(', ')
+      : responseMessage || (error as Error).message || 'Login failed';
+
     toast.error('Login failed', {
-      description:
-        (error as AxiosError).response?.data?.message || 'Login failed',
+      description: message,
     });
-    return rejectWithValue(error.message || 'Login failed');
+    return rejectWithValue(message);
   }
 });
 

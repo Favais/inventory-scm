@@ -18,7 +18,7 @@ export class AuthService {
     private tokenService: TokenService,
     private sessionService: SessionService,
   ) {}
-  async register(data: RegisterDto, metadata: SessionMetadata) {
+  async register(data: RegisterDto) {
     const existingUser = await this.prismaService.user.findUnique({
       where: { email: data.email },
     });
@@ -31,22 +31,19 @@ export class AuthService {
     const saltRounds = 10;
     const passwordHash = await bcrypt.hash(data.password, saltRounds);
 
-    const { password, ...rest } = data;
     const user = await this.prismaService.user.create({
-      data: { ...rest, passwordHash },
+      data: {
+        email: data.email,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        passwordHash,
+        isActive: false,
+      },
     });
 
-    // Generate tokens with metadata
-    const tokens = await this.tokenService.createSessionWithTokens(
-      user.id,
-      user.email,
-      user.role,
-      metadata,
-    );
-
     return {
-      accessToken: tokens.accessToken,
-      refreshToken: tokens.refreshToken,
+      message:
+        'Registration successful. Your account needs to be activated by an administrator before you can log in.',
       user: {
         id: user.id,
         email: user.email,
@@ -66,7 +63,9 @@ export class AuthService {
 
     // Check if user is active
     if (!user.isActive) {
-      throw new UnauthorizedException('Account is disabled');
+      throw new UnauthorizedException(
+        'Your account needs to be activated by an administrator before you can log in.',
+      );
     }
 
     // Update last login
@@ -92,6 +91,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        managedWarehouse: user.managedWarehouses,
       },
     };
   }
@@ -107,6 +107,13 @@ export class AuthService {
   async validateUser(email: string, password: string) {
     const user = await this.prismaService.user.findUnique({
       where: { email },
+      include: {
+        managedWarehouses: {
+          select: {
+            name: true,
+          },
+        },
+      },
     });
 
     if (!user) {

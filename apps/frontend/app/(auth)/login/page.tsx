@@ -1,5 +1,4 @@
 'use client';
-import LoginPattern from '@/components/patterns/AuthPattern';
 import { Input } from '@/components/ui/input';
 import { loginSchema } from '@/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,12 +10,13 @@ import { FaGoogle } from 'react-icons/fa';
 import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
 import { useLogin } from '@/hooks/useLogin';
 import { useState } from 'react';
+import { useWatch } from 'react-hook-form';
 import SpinLoader from '@/components/SpinLoader';
 
 const Login = () => {
   const { login, loading, error } = useLogin();
   const [showPassword, setShowPassword] = useState(false);
-  const { register, handleSubmit, watch, setValue } = useForm({
+  const { register, handleSubmit, control } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
@@ -25,8 +25,7 @@ const Login = () => {
     },
   });
 
-  const email = watch('email');
-  const rememberMe = watch('rememberMe');
+  const email = useWatch({ control, name: 'email' });
   const isEmailValid = loginSchema.shape.email.safeParse(email).success;
 
   const onSubmit = async (data: {
@@ -64,6 +63,14 @@ const Login = () => {
               className='flex flex-col gap-4'
               onSubmit={handleSubmit(onSubmit)}
             >
+              {error && (
+                <p
+                  role='alert'
+                  className='rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700'
+                >
+                  {error}
+                </p>
+              )}
               <div>
                 <Input
                   type='email'

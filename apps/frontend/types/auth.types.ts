@@ -16,6 +16,7 @@ export interface User {
   firstName: string;
   lastName: string;
   role: UserRole;
+  managedWarehouse: { name: string }[];
   isActive: boolean;
   lastLogin?: string;
   createdAt: string;

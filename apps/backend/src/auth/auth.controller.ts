@@ -51,15 +51,15 @@ export class AuthController {
   @Public()
   @Post('register')
   @ApiOperation({ summary: 'Register a new user' })
-  @ApiResponse({ status: 201, description: 'User registered successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'User registered and is awaiting account activation',
+  })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   async register(
     @Body() data: RegisterDto,
-    @Req() req: Request,
-    @Ip() ip: string,
   ) {
-    const metadata = this.getSessionMetadata(req, ip);
-    return this.authService.register(data, metadata);
+    return this.authService.register(data);
   }
 
   @Public()

@@ -5,7 +5,6 @@ import { LoginRequest } from '@/types/auth.types';
 import { useAppDispatch } from '@/lib/redux/hooks';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
-import { AxiosError } from 'axios';
 
 export const useLogin = () => {
   const router = useRouter();
@@ -26,9 +25,8 @@ export const useLogin = () => {
       });
 
       router.push('/dashboard'); // Redirect to dashboard after successful login
-    } catch (error: any) {
-      console.log(error);
-      setError(error.response?.data?.message || 'Login failed');
+    } catch (error) {
+      setError(typeof error === 'string' ? error : 'Login failed');
     } finally {
       setLoading(false);
     }

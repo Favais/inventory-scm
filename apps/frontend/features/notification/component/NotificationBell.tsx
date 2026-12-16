@@ -1,3 +1,4 @@
+'use client';
 import { Button } from '@/components/ui/button';
 import { Bell } from 'lucide-react';
 import React from 'react';
@@ -18,7 +19,7 @@ const NotificationBell = () => {
   return (
     <div>
       <Popover>
-        <PopoverTrigger>
+        <PopoverTrigger asChild>
           <Button variant='outline' className='ml-4 relative'>
             <Bell />
             {unreadCount !== undefined && unreadCount > 0 && (
