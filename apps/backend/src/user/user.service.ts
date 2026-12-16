@@ -136,6 +136,56 @@ export class UserService {
     return this.update(userId, { role: newRole }, changedByUserId);
   }
 
+  async updateStatus(
+    userId: string,
+    isActive: boolean,
+    changedByUserId: string,
+  ): Promise<{
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: UserRole;
+    isActive: boolean;
+    updatedAt: Date;
+  }> {
+    const changedByUser = await this.prisma.user.findUnique({
+      where: { id: changedByUserId },
+    });
+
+    if (!changedByUser) {
+      throw new NotFoundException('Updater user not found');
+    }
+
+    const targetUser = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!targetUser) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (userId === changedByUserId && !isActive) {
+      throw new ForbiddenException('You cannot deactivate your own account');
+    }
+
+    this.validateRoleDeletion(changedByUser.role, targetUser.role);
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { isActive },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        isActive: true,
+        updatedAt: true,
+      },
+    });
+  }
+
   async remove(id: string, deletedByUserId: string) {
     const deletedByUser = await this.prisma.user.findUnique({
       where: { id: deletedByUserId },

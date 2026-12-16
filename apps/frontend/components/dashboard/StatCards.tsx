@@ -1,4 +1,4 @@
-import { DollarSign, Loader, Loader2, LucideIcon } from 'lucide-react';
+import { DollarSign, Loader, Loader2, type LucideIcon } from 'lucide-react';
 import { useInventoryStats } from '@/features/inventory/hooks/useInventoryStats';
 import { nairaFormatCurrency } from '@/lib/utils/formatCurrency';
 import SpinLoader from '../SpinLoader';

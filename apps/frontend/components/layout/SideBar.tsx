@@ -191,6 +191,13 @@ const SideBar = () => {
           <SidebarGroupContent>
             <SidebarMenu>
               {otherNavItems.map((item) => {
+                if (
+                  item.href === '/user-management' &&
+                  !['ADMIN', 'MANAGER'].includes(user?.role ?? '')
+                ) {
+                  return null;
+                }
+
                 const badgeCount = (badgeKey) => {
                   switch (badgeKey) {
                     case 'alerts':
